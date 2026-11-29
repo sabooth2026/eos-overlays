@@ -26,56 +26,54 @@
 
   /* ================= OVERLAY ================= */
   #stage{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
-  .h2h{position:absolute;left:50%;bottom:50px;width:1240px;transform:translateX(-50%);background:var(--bg);border-radius:14px;overflow:hidden;
-       box-shadow:0 18px 50px rgba(0,0,0,.45);border:1px solid var(--line);transition:opacity .4s, transform .4s}
-  .pos-left .h2h{left:60px;transform:none} .pos-right .h2h{left:auto;right:60px;transform:none}
+  .h2h{position:absolute;left:50%;bottom:40px;width:1780px;transform:translateX(-50%);background:rgba(8,11,18,.96);border-radius:16px;overflow:hidden;
+       box-shadow:0 18px 50px rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.14);transition:opacity .4s;color:#fff;--chip:48px}
+  .pos-left .h2h{left:40px;transform:none} .pos-right .h2h{left:auto;right:40px;transform:none}
   .h2h.off{opacity:0}
-  .h2h-head{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:3px solid var(--accent)}
-  .grp{font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tag{font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--accent);padding:3px 9px;border-radius:4px;white-space:nowrap}
-  .meta{flex:1;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .live{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;letter-spacing:.14em;color:#fff;background:#d7263d;padding:5px 10px;border-radius:5px;flex:none}
-  .live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
-  .endhdr,.side{display:grid;grid-template-columns:52px 1fr auto auto 110px;gap:16px;align-items:center;padding:0 18px}
-  .endhdr.noseed,.side.noseed{grid-template-columns:0 1fr auto auto 110px;gap:0 16px}
-  .side.noseed .seed{visibility:hidden;width:0;overflow:hidden}
-  .chips{display:flex;gap:5px;align-items:center}
-  .chip{flex:none;box-sizing:border-box;width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:21px;font-weight:700;
-        color:#fff;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.28);font-variant-numeric:tabular-nums}
-  .chip.blank{background:transparent;border:2px dashed rgba(255,255,255,.22)}
-  .chip.x{color:#111;background:#f5c542;border-color:#f5c542}
-  .chip.m{color:#fff;background:#8b1c24;border-color:#c43440}
-  .chip.new{animation:pop .7s ease-out}
-  .endhdr .chips{justify-content:center}
-  .chiplab{font-size:13px;letter-spacing:.12em}
-  /* brighter overlay text */
-  .h2h{--muted:#e3e8f0}
-  .h2h .meta,.h2h .endhdr,.h2h .h2h-foot{color:#e3e8f0}
-  .h2h .ends span{color:#fff;background:rgba(255,255,255,.12)}
-  .h2h .endhdr .ends span{background:none;color:#e3e8f0}
-  .h2h .seed{color:#fff;background:rgba(255,255,255,.16)}
-  .h2h .nm{color:#fff}
-  .h2h .side.lose .nm,.h2h .side.lose .tot{opacity:.8}
-  .endhdr{padding-top:6px;font-size:13px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
-  .endhdr .t{text-align:right;padding-right:4px}
-  .side{height:66px}
-  .side + .side{border-top:1px solid var(--line)}
-  .seed{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:700;font-size:20px;color:var(--muted)}
-  .nm{font-size:34px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ends{display:flex;gap:5px}
-  .ends span{min-width:50px;text-align:center;font-size:22px;color:var(--muted);font-variant-numeric:tabular-nums;background:rgba(255,255,255,.05);border-radius:6px;padding:4px 6px}
-  .endhdr .ends span{background:none;font-size:13px;padding:0 6px}
-  .ends span.so{color:#fff;background:color-mix(in srgb,var(--accent) 55%,transparent)}
-  .ends span.new{animation:pop .8s ease-out;color:#fff}
-  .tot{font-size:44px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;padding-right:4px}
-  .side.win{background:color-mix(in srgb,var(--win) 18%,transparent);box-shadow:inset 5px 0 0 var(--win)}
-  .side.win .tot{color:var(--win)}
-  .side.win .nm::after{content:" ✓";color:var(--win);font-size:26px}
-  .side.lose .nm,.side.lose .tot{opacity:.55}
-  .h2h-foot{display:flex;justify-content:space-between;padding:6px 18px;font-size:14px;color:var(--muted);letter-spacing:.08em;border-top:1px solid var(--line);text-transform:uppercase}
-  .st{font-weight:700;color:#fff;display:inline-flex;align-items:center;gap:6px}
-  .st i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.2s infinite}
-  .st.done{color:var(--win)}
+  .h2h-head{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:4px solid var(--accent)}
+  .grp{font-size:30px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+  .tag{font-size:19px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--accent);padding:5px 12px;border-radius:6px;white-space:nowrap}
+  .meta{flex:1;font-size:19px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e9edf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .live{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;letter-spacing:.14em;color:#fff;background:#d7263d;padding:6px 12px;border-radius:6px;flex:none}
+  .live i{width:10px;height:10px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
+  .h2h .st{font-size:19px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#fff;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .h2h .st i{width:10px;height:10px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
+  .h2h .st.done{color:#4fe08f}
+
+  .side{display:grid;grid-template-columns:minmax(0,1fr) auto 150px;gap:18px;align-items:center;padding:0 24px;height:96px}
+  .h2h.seeded .side{grid-template-columns:56px minmax(0,1fr) auto 150px}
+  .h2h.withso .side{grid-template-columns:minmax(0,1fr) auto 76px 150px}
+  .h2h.seeded.withso .side{grid-template-columns:56px minmax(0,1fr) auto 76px 150px}
+  .side + .side{border-top:2px solid rgba(255,255,255,.12)}
+  .side.hdr{height:34px;padding-top:6px;font-size:16px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#e9edf3}
+  .seed{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:10px;background:rgba(255,255,255,.18);font-weight:800;font-size:26px;color:#fff}
+  .nm{font-size:46px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 4px rgba(0,0,0,.6);letter-spacing:.005em}
+  .egs{display:flex;gap:14px;align-items:center}
+  .eg{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;border:2px solid transparent}
+  .eg.cur{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35)}
+  .eg.hd{padding-top:0;padding-bottom:0;border:0;background:none}
+  .eg.hd .egc{justify-content:center;font-size:16px}
+  .eg.hd.cur .egc{color:#fff;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:6px}
+  .egc{display:flex;gap:5px;min-width:calc(var(--chip) * 5 + 20px)}
+  .egt{min-width:56px;text-align:right;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+  .eg.empty .egt{color:rgba(255,255,255,.35)}
+  .chip{flex:none;box-sizing:border-box;width:var(--chip);height:var(--chip);display:inline-flex;align-items:center;justify-content:center;border-radius:50%;
+        font-size:calc(var(--chip) * .52);font-weight:800;color:#111;background:#fff;border:2px solid #fff;font-variant-numeric:tabular-nums}
+  .chip.blank{background:transparent;border:2px dashed rgba(255,255,255,.35)}
+  .chip.x{background:#f5c542;border-color:#f5c542;color:#111}
+  .chip.m{background:#d7263d;border-color:#ff5a6a;color:#fff}
+  .chip.new,.egt.new,.tot.new{animation:pop .7s ease-out}
+  .offbar{display:inline-flex;align-items:center;justify-content:center;width:100%;height:var(--chip);border-radius:10px;background:rgba(79,224,143,.16);border:2px solid rgba(79,224,143,.55);
+          font-size:20px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#bff5d6}
+  .sob{display:inline-flex;align-items:center;justify-content:center;height:56px;border-radius:12px;background:color-mix(in srgb,var(--accent) 70%,transparent);font-size:32px;font-weight:800;color:#fff}
+  .sob.cur{box-shadow:0 0 0 3px #fff}
+  .sobh,.toth{text-align:center} .toth{text-align:right}
+  .tot{font-size:68px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+  .side.win{background:color-mix(in srgb,#2fbf71 22%,transparent);box-shadow:inset 8px 0 0 #2fbf71}
+  .side.win .tot{color:#4fe08f}
+  .side.win .nm::after{content:" ✓";color:#4fe08f}
+  .side.lose .nm,.side.lose .tot{opacity:.8}
+  .h2h-foot{display:flex;justify-content:space-between;padding:6px 24px;font-size:16px;font-weight:700;color:#e9edf3;letter-spacing:.1em;border-top:2px solid rgba(255,255,255,.12);text-transform:uppercase}
   .empty{padding:26px;text-align:center;color:var(--muted);font-size:20px}
 
   /* ================= CONTROL PANEL ================= */
@@ -132,7 +130,7 @@
     .totc{font-size:21px;min-width:44px}
     .mhead b{font-size:15px}
   }
-  .side .seed.none{visibility:hidden}
+
   .totm{display:none}
   @media (max-width:560px){
     .tc{display:none}
@@ -550,36 +548,47 @@
       $("h2h").classList.toggle("off", !!st.hidden);
       const { n, arrows, matches } = buildMatches(data, st);
       const i = pick(matches, st), m = matches[i];
-      const hasSO = m.a.so !== null || m.b.so !== null;
-      // Current end = the latest end with typed arrows (it stays up after the end finishes, until the next end starts).
+      const hasSO = m.a.so !== null || m.b.so !== null || m.state === "so";
+      const anySeed = m.a.seed || m.b.seed;
+      // Current end = latest end with anything in it (it stays highlighted after it finishes, until the next end starts).
       let ce = 0;
-      for (let e = n; e >= 1 && !ce; e--) if ([m.a, m.b].some(x => x.arrowRows[e - 1] && x.arrowRows[e - 1].some(v => v !== null))) ce = e;
-      const chips = (x, key) => {
-        if (!ce) return "";
-        const r = x.arrowRows[ce - 1] || Array(arrows).fill(null);
-        return r.map((v, a) => {
-          const id = "c" + i + key + ce + a, isNew = v !== null && prevVals[id] !== v;
+      for (let e = n; e >= 1 && !ce; e--) if ([m.a, m.b].some(x => x.ends[e - 1] !== null)) ce = e;
+      const inSO = hasSO && (m.state === "so" || m.a.so !== null || m.b.so !== null);
+      // Size the arrow circles so every arrow of every end fits.
+      const slots = n * arrows, chip = Math.max(30, Math.min(58, Math.floor(1100 / (slots + n * 1.9))));
+      $("h2h").style.setProperty("--chip", chip + "px");
+
+      const groups = (x, key) => Array.from({ length: n }, (_, e) => {
+        const row = x.arrowRows[e], cur = e + 1 === ce && !inSO;
+        let inner;
+        if (!row) inner = `<span class="offbar">Official</span>`; // official end from Eyes On Score: no arrow detail, end score at right
+        else inner = row.map((v, a) => {
+          const id = `c${i}${key}${e}${a}`, isNew = v !== null && prevVals[id] !== undefined && prevVals[id] !== v;
           prevVals[id] = v;
           return `<span class="chip ${v === null ? "blank" : ""} ${v === "X" ? "x" : ""} ${v === "M" ? "m" : ""} ${isNew ? "new" : ""}">${v ?? ""}</span>`;
         }).join("");
-      };
-      const anySeed = m.a.seed || m.b.seed;
-      const hdr = Array.from({ length: n }, (_, e) => `<span>E${e + 1}</span>`).join("") + (hasSO ? `<span>SO</span>` : "");
+        const sid = `s${i}${key}${e}`, sv = x.ends[e], sNew = sv !== null && prevVals[sid] !== undefined && prevVals[sid] !== sv;
+        prevVals[sid] = sv;
+        return `<span class="eg ${cur ? "cur" : ""} ${x.ends[e] === null ? "empty" : ""}"><span class="egc">${inner}</span><span class="egt ${sNew ? "new" : ""}">${sv ?? ""}</span></span>`;
+      }).join("");
       const side = (x, key) => {
         const cls = m.winner ? (m.winner === key ? "win" : "lose") : "";
-        const ends = x.ends.map((v, e) => {
-          const id = i + key + e, isNew = v !== null && prevVals[id] !== undefined && prevVals[id] !== v;
-          prevVals[id] = v;
-          return `<span class="${isNew ? "new" : ""}">${v ?? "–"}</span>`;
-        }).join("") + (hasSO ? `<span class="so">${esc(x.so ?? "–")}</span>` : "");
-        return `<div class="side ${cls} ${anySeed ? "" : "noseed"}"><span class="seed ${x.seed ? "" : "none"}">${x.seed || ""}</span><span class="nm">${esc(x.name)}</span><span class="chips">${chips(x, key)}</span><span class="ends">${ends}</span><span class="tot">${x.total}</span></div>`;
+        const tid = `t${i}${key}`, tNew = prevVals[tid] !== undefined && prevVals[tid] !== x.total; prevVals[tid] = x.total;
+        return `<div class="side ${cls}">
+          ${anySeed ? `<span class="seed">${x.seed || ""}</span>` : ""}
+          <span class="nm">${esc(x.name)}</span>
+          <span class="egs">${groups(x, key)}</span>
+          ${hasSO ? `<span class="sob ${inSO ? "cur" : ""}">${esc(x.so ?? "")}</span>` : ""}
+          <span class="tot ${tNew ? "new" : ""}">${x.total}</span></div>`;
       };
-      const status = m.state === "done" ? `<span class="st done">Final</span>` : m.state === "so" ? `<span class="st"><i></i>Shoot-off</span>` : m.state === "live" ? `<span class="st"><i></i>Live</span>` : `<span class="st">Up next</span>`;
+      const hdrGroups = Array.from({ length: n }, (_, e) => `<span class="eg hd ${e + 1 === ce && !inSO ? "cur" : ""}"><span class="egc">End ${e + 1}</span><span class="egt"></span></span>`).join("");
+      const status = m.state === "done" ? `<span class="st done">Final</span>` : m.state === "so" ? `<span class="st"><i></i>Shoot-off</span>` : m.state === "live" ? `<span class="st"><i></i>${inSO ? "Shoot-off" : ce ? "End " + ce : "Live"}</span>` : `<span class="st">Up next</span>`;
+      $("h2h").className = `h2h ${st.hidden ? "off" : ""} ${anySeed ? "seeded" : ""} ${hasSO ? "withso" : ""}`;
       $("h2h").innerHTML = `
-        <div class="h2h-head"><span class="grp">${esc(T === "manual" ? "Finals" : G)}</span><span class="tag">${esc(m.label)}</span><span class="meta">${esc(data ? data.name : "")}</span><div class="live"><i></i>LIVE</div></div>
-        <div class="endhdr ${anySeed ? "" : "noseed"}"><span>${anySeed ? "Seed" : ""}</span><span>Archer</span><span class="chips">${ce ? `<span class="chiplab">End ${ce} arrows</span>` : ""}</span><span class="ends">${hdr}</span><span class="t">Total</span></div>
+        <div class="h2h-head"><span class="grp">${esc(T === "manual" ? "Finals" : G)}</span><span class="tag">${esc(m.label)}</span><span class="meta">${esc(data ? data.name : "")}</span>${status}<div class="live"><i></i>LIVE</div></div>
+        <div class="side hdr">${anySeed ? "<span></span>" : ""}<span class="nmh">Archer</span><span class="egs">${hdrGroups}</span>${hasSO ? `<span class="sobh">SO</span>` : ""}<span class="toth">Total</span></div>
         ${side(m.a, "a")}${side(m.b, "b")}
-        <div class="h2h-foot"><span>${m.manual ? "Live scoring · unofficial" : m.started ? "Official scores" : ""}</span><span>${status}</span></div>`;
+        ${m.manual ? `<div class="h2h-foot"><span>Live scoring · unofficial</span></div>` : ""}`;
     }
     async function refresh() {
       if (T !== "manual") { try { data = await loadFinals(T, G); } catch (e) { console.warn(e); } }
