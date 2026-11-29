@@ -36,7 +36,26 @@
   .meta{flex:1;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .live{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;letter-spacing:.14em;color:#fff;background:#d7263d;padding:5px 10px;border-radius:5px;flex:none}
   .live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
-  .endhdr,.side{display:grid;grid-template-columns:52px 1fr auto 110px;gap:16px;align-items:center;padding:0 18px}
+  .endhdr,.side{display:grid;grid-template-columns:52px 1fr auto auto 110px;gap:16px;align-items:center;padding:0 18px}
+  .endhdr.noseed,.side.noseed{grid-template-columns:0 1fr auto auto 110px;gap:0 16px}
+  .side.noseed .seed{visibility:hidden;width:0;overflow:hidden}
+  .chips{display:flex;gap:5px;align-items:center}
+  .chip{flex:none;box-sizing:border-box;width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:21px;font-weight:700;
+        color:#fff;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.28);font-variant-numeric:tabular-nums}
+  .chip.blank{background:transparent;border:2px dashed rgba(255,255,255,.22)}
+  .chip.x{color:#111;background:#f5c542;border-color:#f5c542}
+  .chip.m{color:#fff;background:#8b1c24;border-color:#c43440}
+  .chip.new{animation:pop .7s ease-out}
+  .endhdr .chips{justify-content:center}
+  .chiplab{font-size:13px;letter-spacing:.12em}
+  /* brighter overlay text */
+  .h2h{--muted:#e3e8f0}
+  .h2h .meta,.h2h .endhdr,.h2h .h2h-foot{color:#e3e8f0}
+  .h2h .ends span{color:#fff;background:rgba(255,255,255,.12)}
+  .h2h .endhdr .ends span{background:none;color:#e3e8f0}
+  .h2h .seed{color:#fff;background:rgba(255,255,255,.16)}
+  .h2h .nm{color:#fff}
+  .h2h .side.lose .nm,.h2h .side.lose .tot{opacity:.8}
   .endhdr{padding-top:6px;font-size:13px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
   .endhdr .t{text-align:right;padding-right:4px}
   .side{height:66px}
@@ -175,17 +194,22 @@
   .etot,.ttot{display:flex;flex-direction:column;align-items:flex-end;font-family:var(--font);font-weight:700;line-height:1}
   .etot{font-size:24px;min-width:44px} .ttot{font-size:28px;min-width:54px}
   .etot small,.ttot small{font-family:system-ui,sans-serif;font-size:9.5px;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:3px}
-  .keypad{display:grid;grid-template-columns:repeat(13,1fr);gap:6px;padding:8px 10px 4px}
-  .keypad.k5{grid-template-columns:repeat(8,1fr)}
-  .key{height:52px;padding:0;font-family:var(--font);font-size:22px;font-weight:700;border-radius:10px;background:#1c2434}
-  .key:active{transform:scale(.96);background:#2a3448}
-  .key.kx{color:#f5c542} .key.km{color:#ff8a8a} .key.kdel{font-size:20px;color:#cfd6e2}
+  .keypad{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding:8px 10px 4px;max-width:620px}
+  .key.kX,.key.k10,.key.k9{background:#f5c542;color:#111;border-color:#d9a81f}
+  .key.k8{background:#c8202e;color:#fff;border-color:#e0424f}
+  .key.k7{background:#fff;color:#000;border-color:#fff}
+  .key.k6,.key.k5,.key.k4,.key.k3,.key.k2,.key.k1{background:#000;color:#fff;border-color:#4a5468}
+  .key.kM{background:#c8202e;color:#fff;border-color:#e0424f}
+  .key{height:58px;padding:0;font-family:var(--font);font-size:22px;font-weight:700;border-radius:10px;background:#1c2434}
+  .key:active{transform:scale(.94);filter:brightness(.85)}
+  .key.kdel{font-size:20px;color:#cfd6e2}
+  .keypad.f7{grid-template-columns:repeat(9,1fr)}
   .keypad.shake{animation:shake .3s}
   @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
   .enav{display:flex;justify-content:space-between;gap:8px;padding:6px 10px 12px}
   .enav button{padding:10px 14px;font-weight:600}
   @media (max-width:640px){
-    .keypad{grid-template-columns:repeat(7,1fr)} .keypad.k5{grid-template-columns:repeat(4,1fr)}
+    .keypad{gap:6px} .keypad .key{height:52px} .keypad.f7{grid-template-columns:repeat(5,1fr)} .keypad.f7 .key{height:56px}
     .arw,.arw.off{width:40px;height:44px;font-size:19px} .arws{gap:5px}
     .etot{font-size:20px;min-width:36px} .ttot{font-size:23px;min-width:44px}
     .etab{min-width:52px;padding:5px 8px}
@@ -332,11 +356,13 @@
   const ROOM_URL = CLOUD ? `${DB}/rooms/${ROOM}.json` : "";
   const LSKEY = "eosFinals|" + (CLOUD ? "room:" + ROOM : T + "|" + G);
 
+  const DEFAULT_FACE = "7"; // this tournament: 7-ring scoring (7…1, M)
+  const MAX_ARROW = { "5": 5, "7": 7, "10": 10 };
   const ARROW_VALS = ["X", "10", "9", "8", "7", "6", "5", "4", "3", "2", "1", "M"];
   function norm(s) {
     s = s && typeof s === "object" ? s : {};
     const o = { onAir: s.onAir === 0 || s.onAir === 1 ? s.onAir : "auto", hidden: !!s.hidden, nEnds: num(s.nEnds, 0), arrows: num(s.arrows, 0),
-                face: s.face === "5" ? "5" : "10", ts: num(s.ts, 0), m: {} };
+                face: ["5", "7", "10"].includes(String(s.face)) ? String(s.face) : DEFAULT_FACE, ts: num(s.ts, 0), m: {} };
     for (const mk of ["m0", "m1"]) {
       const mm = (s.m && s.m[mk]) || {};
       o.m[mk] = {};
@@ -446,18 +472,19 @@
      arrows are in. */
   const sideOf = (st, i, k) => st.m["m" + i][k];
   const DEFAULT_ENDS = 3, DEFAULT_ARROWS = 5;
-  const arrowPts = (v, face) => v === "X" ? (face === "5" ? 5 : 10) : v === "M" ? 0 : num(v, 0);
+  const arrowPts = (v, face) => v === "X" ? MAX_ARROW[face] : v === "M" ? 0 : num(v, 0);
   const soPts = (v, face) => v === "X" ? arrowPts("X", face) + 0.5 : arrowPts(v, face); // in a shoot-off an X beats a 10
 
   function mergeMatch(off, st, i, fmt) {
     const { n, arrows, face } = fmt;
     const sides = ["a", "b"].map(k => {
       const o = off ? off[k] : null, m = sideOf(st, i, k);
-      const ends = [], kinds = [], shot = [];
+      const ends = [], kinds = [], shot = [], arrowRows = [];
       let anyManual = false;
       for (let e = 1; e <= n; e++) {
         const ov = o ? o.ends[e - 1] : null;
         const row = m.arrows["e" + e] || {}, got = Object.keys(row).filter(a => num(a.slice(1)) <= arrows);
+        arrowRows.push(ov !== null && ov !== undefined ? null : Array.from({ length: arrows }, (_, a) => row["a" + (a + 1)] ?? null));
         if (ov !== null && ov !== undefined) { ends.push(ov); kinds.push("off"); shot.push(arrows); }
         else if (got.length) { ends.push(got.reduce((t, a) => t + arrowPts(row[a], face), 0)); kinds.push(got.length >= arrows ? "man" : "part"); shot.push(got.length); anyManual = true; }
         else if (m.ends["e" + e] !== undefined) { ends.push(num(m.ends["e" + e])); kinds.push("man"); shot.push(arrows); anyManual = true; }
@@ -467,7 +494,7 @@
       const total = anyManual || !o ? sum : Math.max(o.total, sum);
       const offSo = !!(o && o.so !== null);
       const so = offSo ? String(o.so) : (m.so !== "" ? m.so : null);
-      return { name: m.name || (o && o.name) || (k === "a" ? "Archer A" : "Archer B"), seed: o ? o.seed : 0, ends, kinds, shot, total, so, offSo, anyManual,
+      return { name: m.name || (o && o.name) || (k === "a" ? "Archer A" : "Archer B"), seed: o ? o.seed : 0, ends, kinds, shot, arrowRows, total, so, offSo, anyManual,
                flagged: o ? o.flagged : false, done: kinds.filter(x => x === "off" || x === "man").length, started: kinds.some(Boolean) };
     });
     const [a, b] = sides;
@@ -488,7 +515,7 @@
     const n = st.nEnds || Math.max(0, ...offs.map(x => x.nEnds)) || DEFAULT_ENDS;
     const arrows = st.arrows || Math.max(0, ...offs.map(x => x.perEnd)) || DEFAULT_ARROWS;
     const face = st.face;
-    const fmt = { n, arrows, face, max: arrows * (face === "5" ? 5 : 10) };
+    const fmt = { n, arrows, face, max: arrows * MAX_ARROW[face] };
     return { ...fmt, matches: [0, 1].map(i => mergeMatch(data && data.matches[i], st, i, fmt)) };
   }
 
@@ -521,9 +548,22 @@
     function render() {
       const st = Store.st;
       $("h2h").classList.toggle("off", !!st.hidden);
-      const { n, matches } = buildMatches(data, st);
+      const { n, arrows, matches } = buildMatches(data, st);
       const i = pick(matches, st), m = matches[i];
       const hasSO = m.a.so !== null || m.b.so !== null;
+      // Current end = the latest end with typed arrows (it stays up after the end finishes, until the next end starts).
+      let ce = 0;
+      for (let e = n; e >= 1 && !ce; e--) if ([m.a, m.b].some(x => x.arrowRows[e - 1] && x.arrowRows[e - 1].some(v => v !== null))) ce = e;
+      const chips = (x, key) => {
+        if (!ce) return "";
+        const r = x.arrowRows[ce - 1] || Array(arrows).fill(null);
+        return r.map((v, a) => {
+          const id = "c" + i + key + ce + a, isNew = v !== null && prevVals[id] !== v;
+          prevVals[id] = v;
+          return `<span class="chip ${v === null ? "blank" : ""} ${v === "X" ? "x" : ""} ${v === "M" ? "m" : ""} ${isNew ? "new" : ""}">${v ?? ""}</span>`;
+        }).join("");
+      };
+      const anySeed = m.a.seed || m.b.seed;
       const hdr = Array.from({ length: n }, (_, e) => `<span>E${e + 1}</span>`).join("") + (hasSO ? `<span>SO</span>` : "");
       const side = (x, key) => {
         const cls = m.winner ? (m.winner === key ? "win" : "lose") : "";
@@ -532,12 +572,12 @@
           prevVals[id] = v;
           return `<span class="${isNew ? "new" : ""}">${v ?? "–"}</span>`;
         }).join("") + (hasSO ? `<span class="so">${esc(x.so ?? "–")}</span>` : "");
-        return `<div class="side ${cls}"><span class="seed ${x.seed ? "" : "none"}">${x.seed || ""}</span><span class="nm">${esc(x.name)}</span><span class="ends">${ends}</span><span class="tot">${x.total}</span></div>`;
+        return `<div class="side ${cls} ${anySeed ? "" : "noseed"}"><span class="seed ${x.seed ? "" : "none"}">${x.seed || ""}</span><span class="nm">${esc(x.name)}</span><span class="chips">${chips(x, key)}</span><span class="ends">${ends}</span><span class="tot">${x.total}</span></div>`;
       };
       const status = m.state === "done" ? `<span class="st done">Final</span>` : m.state === "so" ? `<span class="st"><i></i>Shoot-off</span>` : m.state === "live" ? `<span class="st"><i></i>Live</span>` : `<span class="st">Up next</span>`;
       $("h2h").innerHTML = `
         <div class="h2h-head"><span class="grp">${esc(T === "manual" ? "Finals" : G)}</span><span class="tag">${esc(m.label)}</span><span class="meta">${esc(data ? data.name : "")}</span><div class="live"><i></i>LIVE</div></div>
-        <div class="endhdr"><span>Seed</span><span>Archer</span><span class="ends">${hdr}</span><span class="t">Total</span></div>
+        <div class="endhdr ${anySeed ? "" : "noseed"}"><span>${anySeed ? "Seed" : ""}</span><span>Archer</span><span class="chips">${ce ? `<span class="chiplab">End ${ce} arrows</span>` : ""}</span><span class="ends">${hdr}</span><span class="t">Total</span></div>
         ${side(m.a, "a")}${side(m.b, "b")}
         <div class="h2h-foot"><span>${m.manual ? "Live scoring · unofficial" : m.started ? "Official scores" : ""}</span><span>${status}</span></div>`;
     }
@@ -555,6 +595,7 @@
      One end at a time per match: tabs E1…En + SO, five arrow boxes per archer, a keypad.
      Tap a value: it fills the selected archer's next empty arrow (after archer A's last arrow it moves to B).
      Tap any box to fix that arrow; tap an earlier end tab to fix that end. "Next end" opens the next end. */
+  const keypadFor = face => face === "7" ? ["7", "6", "5", "4", "3", "2", "1", "M"] : face === "5" ? ["X", "5", "4", "3", "2", "1", "M"] : ARROW_VALS;
   function runControl() {
     document.documentElement.classList.add("page"); document.body.classList.add("page");
     $("control").classList.remove("hidden");
@@ -595,16 +636,16 @@
 
     function render() {
       const st = Store.st, fmt = buildMatches(data, st), { n, arrows, face, max, matches } = fmt;
-      const keys = face === "5" ? ["X", "5", "4", "3", "2", "1", "M"] : ARROW_VALS;
+      const keys = keypadFor(face);
       const seg = (val, label) => `<button data-air="${val}" class="${String(st.onAir) === String(val) ? "on" : ""}">${label}</button>`;
       let h = `<div class="ctl-top"><h1><small>${esc(data ? data.name : "Finals live scoring")}</small>${T === "manual" ? "Finals" : esc(G) + " · " + esc(data ? data.round : "Finals")}</h1><span id="pills">${pills()}</span></div>
         <div class="bar">
           <label>On screen</label><span class="seg">${seg("auto", "Auto")}${seg(0, "Gold")}${seg(1, "Bronze")}</span>
           <button id="bHide" class="${st.hidden ? "primary" : ""}">${st.hidden ? "Overlay hidden · Show" : "Hide overlay"}</button>
-          <details class="fmt"><summary>Format: ${n} ends × ${arrows} arrows${face === "5" ? " · 5-spot" : ""}</summary>
+          <details class="fmt"><summary>Format: ${n} ends × ${arrows} arrows${face === "7" ? " · 7-ring" : face === "5" ? " · 5-spot" : " · 10-ring"}</summary>
             <div class="fmtrow"><label>Ends <input id="nEnds" type="number" min="1" max="12" value="${n}"></label>
             <label>Arrows per end <input id="nArrows" type="number" min="1" max="12" value="${arrows}"></label>
-            <label>Target <select id="face"><option value="10" ${face === "10" ? "selected" : ""}>10-ring (X, 10…1, M)</option><option value="5" ${face === "5" ? "selected" : ""}>5-spot (X, 5…1, M)</option></select></label></div>
+            <label>Target <select id="face"><option value="7" ${face === "7" ? "selected" : ""}>7-ring (7…1, M)</option><option value="10" ${face === "10" ? "selected" : ""}>10-ring (X, 10…1, M)</option><option value="5" ${face === "5" ? "selected" : ""}>5-spot (X, 5…1, M)</option></select></label></div>
           </details>
         </div>`;
 
@@ -655,7 +696,7 @@
           <div class="etabs">${tabs}</div>
           <div class="ehead">${isSO ? "Shoot-off · 1 arrow each" : `End ${v.cur} of ${n}`}${isSO ? "" : ` <span class="hint">· max ${max}</span>`}</div>
           ${row("a")}${row("b")}
-          <div class="keypad ${face === "5" ? "k5" : ""}">${keys.map(kv => `<button class="key ${kv === "X" ? "kx" : kv === "M" ? "km" : ""}" data-key="${i}.${kv}">${kv}</button>`).join("")}<button class="key kdel" data-key="${i}.del" title="Delete">⌫</button></div>
+          <div class="keypad f${face}">${keys.map(kv => `<button class="key k${kv}" data-key="${i}.${kv}">${kv}</button>`).join("")}<button class="key kdel" data-key="${i}.del" title="Delete">⌫</button></div>
           <div class="enav">${!isSO && v.cur > 1 ? `<button data-go="${i}.${v.cur - 1}">◀ End ${v.cur - 1}</button>` : isSO ? `<button data-go="${i}.${n}">◀ End ${n}</button>` : "<span></span>"}
             ${nextLabel ? `<button class="${bothFull ? "primary" : ""}" data-go="${i}.${v.cur < n ? v.cur + 1 : "so"}">${nextLabel}</button>` : ""}</div>
         </div>`;
@@ -666,37 +707,69 @@
       if (nameFocus) { const el = document.querySelector(`[data-f="${nameFocus}"]`); if (el) { el.focus(); const val = el.value; el.value = ""; el.value = val; } }
     }
 
+    /* Alternating entry: arrows go A1, B1, A2, B2… (or B1, A1, B2… if you start on archer B).
+       Whoever gets the first arrow of an end leads that end. ⌫ undoes the last arrow in the same order.
+       Tapping a box fixes just that arrow; tapping an archer's row sends the next arrow to them. */
+    const SIDES = ["a", "b"];
+    function endInfo(i, e, arrows) {
+      const st = Store.st, m = buildMatches(data, st).matches[i];
+      const info = {};
+      for (const k of SIDES) {
+        const row = sideOf(st, i, k).arrows["e" + e] || {};
+        const locked = m[k].kinds[e - 1] === "off";
+        let count = 0, next = null, last = null;
+        for (let a = 1; a <= arrows; a++) { if (row["a" + a] !== undefined) { count++; last = a; } else if (next === null) next = a; }
+        info[k] = { row, locked, count, next, last, full: locked || next === null };
+      }
+      return info;
+    }
+    // Whose turn: the archer with fewer arrows; when level, the archer who led this end.
+    function turn(info, lead) {
+      const open = SIDES.filter(k => !info[k].full);
+      if (open.length < 2) return open[0] || null;
+      if (info.a.count !== info.b.count) return info.a.count < info.b.count ? "a" : "b";
+      return lead;
+    }
     function enterValue(i, val) {
-      const st = Store.st, { n, arrows, matches } = buildMatches(data, st), m = matches[i], v = view[i];
+      const st = Store.st, { arrows, matches } = buildMatches(data, st), m = matches[i], v = view[i];
       if (v.cur === "so") {
-        if (val === "del") { if (!m[v.k].offSo) Store.commit({ [`m/m${i}/${v.k}/so`]: null }); return; }
+        if (val === "del") { if (!m[v.k].offSo) Store.commit({ [`m/m${i}/${v.k}/so`]: null }); return render(); }
         if (!m[v.k].offSo) Store.commit({ [`m/m${i}/${v.k}/so`]: val });
-        if (v.k === "a") v.k = "b";
+        const other = v.k === "a" ? "b" : "a";
+        if (m[other].so === null && !m[other].offSo) v.k = other;
         return render();
       }
-      const e = v.cur, other = v.k === "a" ? "b" : "a";
-      if (m[v.k].kinds[e - 1] === "off") { if (m[other].kinds[e - 1] !== "off") { v.k = other; v.j = null; render(); } return; }
-      const rowv = sideOf(st, i, v.k).arrows["e" + e] || {};
-      const base = `m/m${i}/${v.k}/arrows/e${e}/a`;
+      const e = v.cur;
+      v.lead = v.lead || {};
+      let info = endInfo(i, e, arrows);
+      if (info.a.count + info.b.count === 0) v.lead[e] = v.k; // first arrow of the end: this archer leads
+      const lead = v.lead[e] || "a";
+
       if (val === "del") {
-        let j = v.j;
-        if (!j) { for (let a = arrows; a >= 1; a--) if (rowv["a" + a] !== undefined) { j = a; break; } }
-        if (!j && v.k === "b" && m.a.kinds[e - 1] !== "off") { v.k = "a"; v.j = null; return enterValue(i, "del"); } // nothing to undo for B yet: undo A's last arrow
-        if (j) Store.commit({ [base + j]: null });
-        v.j = null; return render();
+        let k = v.k, j = v.j;
+        if (!j) {
+          // Undo the most recent arrow: the archer with more arrows; when level, the archer who did not lead.
+          const cand = info.a.count === info.b.count ? (lead === "a" ? "b" : "a") : (info.a.count > info.b.count ? "a" : "b");
+          k = info[cand].last && !info[cand].locked ? cand : SIDES.find(x => info[x].last && !info[x].locked);
+          j = k ? info[k].last : null;
+        }
+        if (k && j) Store.commit({ [`m/m${i}/${k}/arrows/e${e}/a${j}`]: null });
+        v.j = null; info = endInfo(i, e, arrows); v.k = turn(info, lead) || v.k;
+        return render();
       }
-      let j = v.j;
-      if (!j) { for (let a = 1; a <= arrows; a++) if (rowv["a" + a] === undefined) { j = a; break; } }
-      if (!j) { // this archer's end is full: move to the other archer
-        if (v.k === "a") { v.k = "b"; v.j = null; return enterValue(i, val); }
-        return flash(i);
-      }
-      const patch = { [base + j]: val };
-      if (sideOf(st, i, v.k).ends["e" + e] !== undefined) patch[`m/m${i}/${v.k}/ends/e${e}`] = null; // arrows replace an old typed total
+
+      let k = v.k, j = v.j;
+      if (!j) {
+        if (info[k].full) k = turn(info, lead);
+        if (!k) return flash(i);              // both archers' ends are full
+        j = info[k].next;
+      } else if (info[k].locked) return flash(i);
+      const patch = { [`m/m${i}/${k}/arrows/e${e}/a${j}`]: val };
+      if (sideOf(st, i, k).ends["e" + e] !== undefined) patch[`m/m${i}/${k}/ends/e${e}`] = null; // arrows replace an old typed total
       Store.commit(patch);
       v.j = null;
-      const filled = Object.keys(rowv).length + (rowv["a" + j] === undefined ? 1 : 0);
-      if (filled >= arrows && v.k === "a") v.k = "b";
+      info = endInfo(i, e, arrows);
+      v.k = turn(info, lead) || k;
       render();
     }
     function flash(i) { const pad = document.querySelectorAll(".keypad")[i]; if (pad) { pad.classList.remove("shake"); void pad.offsetWidth; pad.classList.add("shake"); } }
@@ -718,12 +791,12 @@
       }
       if (b.dataset.key) { const [i, val] = b.dataset.key.split("."); return enterValue(Number(i), val); }
       if (b.dataset.arw) { const [i, k, j] = b.dataset.arw.split("."); view[i].k = k; view[i].j = j === "so" ? null : Number(j); return render(); }
-      if (b.dataset.end || b.dataset.go) { const [i, x] = (b.dataset.end || b.dataset.go).split("."); view[i].cur = x === "so" ? "so" : Number(x); view[i].k = "a"; view[i].j = null; return render(); }
+      if (b.dataset.end || b.dataset.go) { const [i, x] = (b.dataset.end || b.dataset.go).split("."); view[i].cur = x === "so" ? "so" : Number(x); view[i].j = null; { const inf = x === "so" ? null : endInfo(Number(i), Number(x), buildMatches(data, Store.st).arrows); view[i].k = inf ? (turn(inf, (view[i].lead || {})[x] || "a") || "a") : "a"; } return render(); }
       if (b.dataset.air !== undefined) return Store.commit({ onAir: b.dataset.air === "auto" ? "auto" : Number(b.dataset.air) });
       if (b.id === "bHide") return Store.commit({ hidden: !Store.st.hidden });
       if (b.dataset.clear !== undefined) {
         const i = Number(b.dataset.clear);
-        if (b.dataset.armed) { Store.commit({ [`m/m${i}/a/ends`]: null, [`m/m${i}/a/arrows`]: null, [`m/m${i}/a/so`]: null, [`m/m${i}/b/ends`]: null, [`m/m${i}/b/arrows`]: null, [`m/m${i}/b/so`]: null }); view[i].cur = 1; view[i].k = "a"; view[i].j = null; }
+        if (b.dataset.armed) { Store.commit({ [`m/m${i}/a/ends`]: null, [`m/m${i}/a/arrows`]: null, [`m/m${i}/a/so`]: null, [`m/m${i}/b/ends`]: null, [`m/m${i}/b/arrows`]: null, [`m/m${i}/b/so`]: null }); view[i].cur = 1; view[i].k = "a"; view[i].j = null; view[i].lead = {}; }
         else { b.dataset.armed = "1"; b.textContent = "Tap again to clear"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Clear typed scores"; } }, 3000); }
       }
     });
@@ -737,7 +810,7 @@
       if (!val) return;
       e.preventDefault();
       const face = Store.st.face;
-      if (face === "5" && /^\d+$/.test(val) && num(val) > 5) return flash(lastMatch);
+      if (val !== "del" && !keypadFor(face).includes(val)) return flash(lastMatch);
       enterValue(lastMatch, val);
     });
 
