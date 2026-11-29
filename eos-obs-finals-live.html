@@ -93,6 +93,11 @@
   .cell.off{border-color:#245c3c;background:#0f2118;color:#7fe0a8}
   .cell::-webkit-outer-spin-button,.cell::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .cell{-moz-appearance:textfield}
+  .grid th .mx{display:block;font-size:9px;letter-spacing:.04em;color:#5d6778;font-weight:500}
+  .cell.bad{border-color:#e5484d!important;background:#2a1012!important;color:#ff9b9b}
+  .cell.sodim{opacity:.4}
+  .cell.sohot{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 60%,transparent);opacity:1}
+  .grid th.sohead{color:#fff;background:var(--accent);border-radius:6px}
   .totc{font-family:var(--font);font-size:26px;font-weight:700;min-width:60px}
   .winmark{color:var(--win);font-size:12px;font-weight:700;letter-spacing:.08em}
   .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 2px 12px}
@@ -139,6 +144,52 @@
   .ok{color:#7fe0a8} .warnx{color:#f0c36b}
   .step{font-size:14px;color:#cfd6e2;line-height:1.6}
   .linklabel{font-size:14px;margin-top:4px} .linklabel b{color:#fff}
+  /* arrow-by-arrow panel */
+  .fmt{margin-left:auto;font-size:12.5px;color:var(--muted)} .fmt summary{cursor:pointer;padding:6px 4px}
+  .fmtrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px} .fmtrow label{flex-direction:column;align-items:flex-start;gap:4px}
+  .fmtrow input{width:70px} .fmtrow select{font-size:13px}
+  .etabs{display:flex;gap:6px;padding:10px 12px 0;flex-wrap:wrap}
+  .etab{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:6px 10px;border-radius:9px;background:#0b0f17;border:1px solid #2a3448;line-height:1.1}
+  .etab b{font-family:var(--font);font-size:15px} .etab small{font-size:11px;color:var(--muted);min-height:12px}
+  .etab.done{border-color:#3d4a63} .etab.done small{color:#cfd6e2}
+  .etab.offl{border-color:#245c3c} .etab.offl small{color:#7fe0a8}
+  .etab.on{background:var(--accent);border-color:var(--accent)} .etab.on small{color:#fff}
+  .etab.so.hot:not(.on){border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 50%,transparent)}
+  .ehead{padding:10px 14px 2px;font-family:var(--font);font-size:16px;letter-spacing:.04em} .ehead .hint{color:var(--muted);font-size:12px;font-family:system-ui,sans-serif}
+  .arow{margin:6px 10px;padding:8px 10px;border:1px solid #1f2738;border-radius:10px;cursor:pointer}
+  .arow.sel{border-color:#d4a72c;background:#15140c}
+  .arow.won{box-shadow:inset 4px 0 0 var(--win)}
+  .aname{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .aname .nameIn{flex:1;min-width:0;font-size:14px;font-weight:600;padding:5px 8px;background:transparent;border-color:transparent}
+  .aname .nameIn:focus,.aname .nameIn:hover{border-color:#2a3448;background:#0b0f17}
+  .aname .seedx{font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .aline{display:flex;align-items:center;gap:10px}
+  .arws{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+  .arw{width:46px;height:46px;padding:0;border-radius:9px;font-family:var(--font);font-size:21px;font-weight:700;background:#0b0f17;border:1px solid #2a3448;color:#fff}
+  .arw.fill{background:#1d1a0e;border-color:#6b5a1e}
+  .arw.x{color:#f5c542} .arw.miss{color:#ff8a8a}
+  .arw.cur{border:2px solid #d4a72c;box-shadow:0 0 0 3px rgba(212,167,44,.25)}
+  .arw.off,.offend{display:inline-flex;align-items:center;justify-content:center;background:#0f2118;border:1px solid #245c3c;color:#7fe0a8;border-radius:9px;font-family:var(--font);font-weight:700}
+  .arw.off{width:46px;height:46px;font-size:21px} .offend{height:46px;padding:0 14px;font-size:17px}
+  .legacy{align-self:center;color:#d4a72c;font-family:var(--font);font-size:16px}
+  .etot,.ttot{display:flex;flex-direction:column;align-items:flex-end;font-family:var(--font);font-weight:700;line-height:1}
+  .etot{font-size:24px;min-width:44px} .ttot{font-size:28px;min-width:54px}
+  .etot small,.ttot small{font-family:system-ui,sans-serif;font-size:9.5px;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:3px}
+  .keypad{display:grid;grid-template-columns:repeat(13,1fr);gap:6px;padding:8px 10px 4px}
+  .keypad.k5{grid-template-columns:repeat(8,1fr)}
+  .key{height:52px;padding:0;font-family:var(--font);font-size:22px;font-weight:700;border-radius:10px;background:#1c2434}
+  .key:active{transform:scale(.96);background:#2a3448}
+  .key.kx{color:#f5c542} .key.km{color:#ff8a8a} .key.kdel{font-size:20px;color:#cfd6e2}
+  .keypad.shake{animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .enav{display:flex;justify-content:space-between;gap:8px;padding:6px 10px 12px}
+  .enav button{padding:10px 14px;font-weight:600}
+  @media (max-width:640px){
+    .keypad{grid-template-columns:repeat(7,1fr)} .keypad.k5{grid-template-columns:repeat(4,1fr)}
+    .arw,.arw.off{width:40px;height:44px;font-size:19px} .arws{gap:5px}
+    .etot{font-size:20px;min-width:36px} .ttot{font-size:23px;min-width:44px}
+    .etab{min-width:52px;padding:5px 8px}
+  }
 </style>
 </head>
 <body>
@@ -264,12 +315,12 @@
     const ends = [];
     for (let e = 1; e <= nEnds; e++) ends.push(e <= endsShot ? num(s["end_" + e], null) : null);
     const so = s.tie_score === null || s.tie_score === undefined || s.tie_score === "" ? null : s.tie_score;
-    return { bye, name: bye ? "" : s.name, seed: num(s.rank, 0), nEnds, ends, total: num(s.total_score, 0), endsShot,
+    return { bye, name: bye ? "" : s.name, seed: num(s.rank, 0), nEnds, perEnd, ends, total: num(s.total_score, 0), endsShot,
              flagged: s.winner == 1 || s.is_winner === "1", so };
   }
 
   /* ================= SHARED STATE =================
-     Shape: { onAir:"auto"|0|1, hidden, nEnds, ts, m:{ m0:{a:{name,ends:{e1:"29"},so}, b:{…}}, m1:{…} } }
+     Shape: { onAir:"auto"|0|1, hidden, nEnds, arrows, ts, m:{ m0:{a:{name,ends:{e1:"29"},so}, b:{…}}, m1:{…} } }
      Local: localStorage + BroadcastChannel (OBS dock <-> OBS browser source on the same computer).
      Cloud (optional): Firebase Realtime Database REST at <db>/rooms/<code>.json. Each change is a PATCH of just the
      fields that changed, so two scorers typing at once don't overwrite each other. Changes stream back via
@@ -281,16 +332,22 @@
   const ROOM_URL = CLOUD ? `${DB}/rooms/${ROOM}.json` : "";
   const LSKEY = "eosFinals|" + (CLOUD ? "room:" + ROOM : T + "|" + G);
 
+  const ARROW_VALS = ["X", "10", "9", "8", "7", "6", "5", "4", "3", "2", "1", "M"];
   function norm(s) {
     s = s && typeof s === "object" ? s : {};
-    const o = { onAir: s.onAir === 0 || s.onAir === 1 ? s.onAir : "auto", hidden: !!s.hidden, nEnds: num(s.nEnds, 0), ts: num(s.ts, 0), m: {} };
+    const o = { onAir: s.onAir === 0 || s.onAir === 1 ? s.onAir : "auto", hidden: !!s.hidden, nEnds: num(s.nEnds, 0), arrows: num(s.arrows, 0),
+                face: s.face === "5" ? "5" : "10", ts: num(s.ts, 0), m: {} };
     for (const mk of ["m0", "m1"]) {
       const mm = (s.m && s.m[mk]) || {};
       o.m[mk] = {};
       for (const k of ["a", "b"]) {
-        const x = mm[k] || {}, ends = {};
+        const x = mm[k] || {}, ends = {}, arrows = {};
         for (const [ek, v] of Object.entries(x.ends || {})) if (/^e\d+$/.test(ek) && v !== null && v !== undefined && v !== "") ends[ek] = String(v);
-        o.m[mk][k] = { name: x.name ? String(x.name) : "", ends, so: x.so === null || x.so === undefined ? "" : String(x.so) };
+        for (const [ek, row] of Object.entries(x.arrows || {})) {
+          if (!/^e\d+$/.test(ek) || !row || typeof row !== "object") continue;
+          for (const [ak, v] of Object.entries(row)) if (/^a\d+$/.test(ak) && ARROW_VALS.includes(String(v))) (arrows[ek] = arrows[ek] || {})[ak] = String(v);
+        }
+        o.m[mk][k] = { name: x.name ? String(x.name) : "", ends, arrows, so: x.so === null || x.so === undefined ? "" : String(x.so) };
       }
     }
     return o;
@@ -342,7 +399,7 @@
       this.tree = tree;
       if ((tree === null || typeof tree !== "object") && uploader && this.st.ts) {
         // Empty event in the cloud but we have local scores (e.g. typed before going online): upload them.
-        const p = { onAir: this.st.onAir, hidden: this.st.hidden, nEnds: this.st.nEnds || null, m: clone(this.st.m) };
+        const p = { onAir: this.st.onAir, hidden: this.st.hidden, nEnds: this.st.nEnds || null, arrows: this.st.arrows || null, face: this.st.face, m: clone(this.st.m) };
         Object.assign(this.pending, p); this.flush(); return;
       }
       const merged = clone(tree);
@@ -383,44 +440,56 @@
     },
   };
 
-  /* ---------- Merge official + typed ---------- */
+  /* ---------- Merge official + typed ----------
+     Per end, in order of trust: official end total from Eyes On Score > typed arrows (summed; a partial end shows its
+     running total) > a typed end total (older versions). An end counts as finished when it is official or all its
+     arrows are in. */
   const sideOf = (st, i, k) => st.m["m" + i][k];
-  function mergeMatch(off, st, i, nEnds) {
+  const DEFAULT_ENDS = 3, DEFAULT_ARROWS = 5;
+  const arrowPts = (v, face) => v === "X" ? (face === "5" ? 5 : 10) : v === "M" ? 0 : num(v, 0);
+  const soPts = (v, face) => v === "X" ? arrowPts("X", face) + 0.5 : arrowPts(v, face); // in a shoot-off an X beats a 10
+
+  function mergeMatch(off, st, i, fmt) {
+    const { n, arrows, face } = fmt;
     const sides = ["a", "b"].map(k => {
       const o = off ? off[k] : null, m = sideOf(st, i, k);
-      const ends = [], kinds = [];
+      const ends = [], kinds = [], shot = [];
       let anyManual = false;
-      for (let e = 1; e <= nEnds; e++) {
-        const ov = o ? o.ends[e - 1] : null, mv = m.ends["e" + e];
-        if (ov !== null && ov !== undefined) { ends.push(ov); kinds.push("off"); }
-        else if (mv !== undefined && mv !== "") { ends.push(num(mv)); kinds.push("man"); anyManual = true; }
-        else { ends.push(null); kinds.push(""); }
+      for (let e = 1; e <= n; e++) {
+        const ov = o ? o.ends[e - 1] : null;
+        const row = m.arrows["e" + e] || {}, got = Object.keys(row).filter(a => num(a.slice(1)) <= arrows);
+        if (ov !== null && ov !== undefined) { ends.push(ov); kinds.push("off"); shot.push(arrows); }
+        else if (got.length) { ends.push(got.reduce((t, a) => t + arrowPts(row[a], face), 0)); kinds.push(got.length >= arrows ? "man" : "part"); shot.push(got.length); anyManual = true; }
+        else if (m.ends["e" + e] !== undefined) { ends.push(num(m.ends["e" + e])); kinds.push("man"); shot.push(arrows); anyManual = true; }
+        else { ends.push(null); kinds.push(""); shot.push(0); }
       }
       const sum = ends.reduce((t, v) => t + (v || 0), 0);
       const total = anyManual || !o ? sum : Math.max(o.total, sum);
-      const offSo = o && o.so !== null;
-      const so = offSo ? o.so : (m.so !== "" ? m.so : null);
-      return { name: m.name || (o && o.name) || (k === "a" ? "Archer A" : "Archer B"), seed: o ? o.seed : 0, ends, kinds, total, so, offSo, anyManual,
-               flagged: o ? o.flagged : false, filled: ends.filter(v => v !== null).length };
+      const offSo = !!(o && o.so !== null);
+      const so = offSo ? String(o.so) : (m.so !== "" ? m.so : null);
+      return { name: m.name || (o && o.name) || (k === "a" ? "Archer A" : "Archer B"), seed: o ? o.seed : 0, ends, kinds, shot, total, so, offSo, anyManual,
+               flagged: o ? o.flagged : false, done: kinds.filter(x => x === "off" || x === "man").length, started: kinds.some(Boolean) };
     });
     const [a, b] = sides;
-    const complete = a.filled === nEnds && b.filled === nEnds && nEnds > 0;
+    const complete = a.done === n && b.done === n && n > 0;
     let winner = null;
     if (a.flagged !== b.flagged && !a.anyManual && !b.anyManual) winner = a.flagged ? "a" : "b";
     else if (complete) {
       if (a.total !== b.total) winner = a.total > b.total ? "a" : "b";
-      else if (a.so !== null && b.so !== null && num(a.so) !== num(b.so)) winner = num(a.so) > num(b.so) ? "a" : "b";
+      else if (a.so !== null && b.so !== null && soPts(a.so, face) !== soPts(b.so, face)) winner = soPts(a.so, face) > soPts(b.so, face) ? "a" : "b";
     }
-    const started = a.filled + b.filled > 0;
+    const started = a.started || b.started;
     const state = winner ? "done" : complete ? "so" : started ? "live" : "wait";
     const label = i === 0 ? "Gold medal match" : "Bronze medal match";
-    return { a, b, winner, state, label, manual: a.anyManual || b.anyManual, started };
+    return { a, b, winner, state, label, manual: a.anyManual || b.anyManual, started, complete };
   }
   function buildMatches(data, st) {
-    let n = st.nEnds;
-    if (!n) n = data && data.matches.length ? Math.max(...data.matches.flatMap(m => [m.a.nEnds, m.b.nEnds])) : 0;
-    n = n || 5;
-    return { n, matches: [0, 1].map(i => mergeMatch(data && data.matches[i], st, i, n)) };
+    const offs = data && data.matches.length ? data.matches.flatMap(m => [m.a, m.b]).filter(x => !x.bye) : [];
+    const n = st.nEnds || Math.max(0, ...offs.map(x => x.nEnds)) || DEFAULT_ENDS;
+    const arrows = st.arrows || Math.max(0, ...offs.map(x => x.perEnd)) || DEFAULT_ARROWS;
+    const face = st.face;
+    const fmt = { n, arrows, face, max: arrows * (face === "5" ? 5 : 10) };
+    return { ...fmt, matches: [0, 1].map(i => mergeMatch(data && data.matches[i], st, i, fmt)) };
   }
 
   /* ======================= OVERLAY ======================= */
@@ -482,24 +551,39 @@
     setInterval(refresh, Math.max(3, num(P.get("poll"), 5)) * 1000);
   }
 
-  /* ======================= CONTROL PANEL ======================= */
+  /* ======================= CONTROL PANEL =======================
+     One end at a time per match: tabs E1…En + SO, five arrow boxes per archer, a keypad.
+     Tap a value: it fills the selected archer's next empty arrow (after archer A's last arrow it moves to B).
+     Tap any box to fix that arrow; tap an earlier end tab to fix that end. "Next end" opens the next end. */
   function runControl() {
     document.documentElement.classList.add("page"); document.body.classList.add("page");
     $("control").classList.remove("hidden");
     let data = null, ok = null, lastFetch = 0;
-    const typing = () => document.activeElement && document.activeElement.dataset && document.activeElement.dataset.f;
+    const view = [{ cur: null, k: "a", j: null }, { cur: null, k: "a", j: null }]; // per match on this device: open end, selected archer/arrow
+    const typingName = () => document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("nameIn");
 
-    // Official end posted -> drop the typed value for it (box turns green and locks).
+    // Official end posted -> drop the typed arrows/total for it (that end locks).
     function reconcile() {
       if (!data) return;
       const patch = {}, st = Store.st;
       data.matches.slice(0, 2).forEach((om, i) => ["a", "b"].forEach(k => {
         const side = sideOf(st, i, k);
-        om[k].ends.forEach((v, e) => { if (v !== null && side.ends["e" + (e + 1)] !== undefined) patch[`m/m${i}/${k}/ends/e${e + 1}`] = null; });
+        om[k].ends.forEach((v, e) => {
+          if (v === null) return;
+          if (side.arrows["e" + (e + 1)]) patch[`m/m${i}/${k}/arrows/e${e + 1}`] = null;
+          if (side.ends["e" + (e + 1)] !== undefined) patch[`m/m${i}/${k}/ends/e${e + 1}`] = null;
+        });
         if (om[k].so !== null && side.so !== "") patch[`m/m${i}/${k}/so`] = null;
       }));
       if (Object.keys(patch).length) Store.commit(patch);
     }
+
+    // The end to open by default: first end not finished by both archers; when all are done and tied, the shoot-off.
+    function defaultEnd(m, n) {
+      for (let e = 0; e < n; e++) if (!(isDone(m.a, e) && isDone(m.b, e))) return e + 1;
+      return m.state === "so" || m.a.so !== null || m.b.so !== null ? "so" : n;
+    }
+    const isDone = (x, e) => x.kinds[e] === "off" || x.kinds[e] === "man";
 
     function pills() {
       const eos = T === "manual" ? `<span class="pill"><i></i>Manual only</span>`
@@ -509,80 +593,165 @@
       return `<span style="display:flex;gap:6px;flex-wrap:wrap">${cloud}${eos}</span>`;
     }
 
-    function render(keepFocus) {
-      const st = Store.st;
-      const active = typing();
-      const { n, matches } = buildMatches(data, st);
+    function render() {
+      const st = Store.st, fmt = buildMatches(data, st), { n, arrows, face, max, matches } = fmt;
+      const keys = face === "5" ? ["X", "5", "4", "3", "2", "1", "M"] : ARROW_VALS;
       const seg = (val, label) => `<button data-air="${val}" class="${String(st.onAir) === String(val) ? "on" : ""}">${label}</button>`;
       let h = `<div class="ctl-top"><h1><small>${esc(data ? data.name : "Finals live scoring")}</small>${T === "manual" ? "Finals" : esc(G) + " · " + esc(data ? data.round : "Finals")}</h1><span id="pills">${pills()}</span></div>
         <div class="bar">
           <label>On screen</label><span class="seg">${seg("auto", "Auto")}${seg(0, "Gold")}${seg(1, "Bronze")}</span>
           <button id="bHide" class="${st.hidden ? "primary" : ""}">${st.hidden ? "Overlay hidden · Show" : "Hide overlay"}</button>
-          <label style="margin-left:auto">Ends <input id="nEnds" type="number" min="1" max="12" value="${n}" style="width:64px"></label>
-        </div>
-        <div class="legend"><span><i style="background:#1d1a0e;border-color:#d4a72c"></i>Typed (unofficial)</span><span><i style="background:#0f2118;border-color:#245c3c"></i>Official from Eyes On Score (locked)</span><span>Enter moves to the next box</span></div>`;
+          <details class="fmt"><summary>Format: ${n} ends × ${arrows} arrows${face === "5" ? " · 5-spot" : ""}</summary>
+            <div class="fmtrow"><label>Ends <input id="nEnds" type="number" min="1" max="12" value="${n}"></label>
+            <label>Arrows per end <input id="nArrows" type="number" min="1" max="12" value="${arrows}"></label>
+            <label>Target <select id="face"><option value="10" ${face === "10" ? "selected" : ""}>10-ring (X, 10…1, M)</option><option value="5" ${face === "5" ? "selected" : ""}>5-spot (X, 5…1, M)</option></select></label></div>
+          </details>
+        </div>`;
+
       matches.forEach((m, i) => {
+        const v = view[i];
+        if (v.cur === null || (v.cur !== "so" && v.cur > n)) v.cur = defaultEnd(m, n);
         const air = st.onAir === i;
-        h += `<div class="mcard ${air ? "air" : ""}"><div class="mhead"><b>${m.label}</b><span class="stx">${m.state === "done" ? "Final" : m.state === "so" ? "Tied: enter shoot-off" : m.state === "live" ? "In progress" : "Not started"}</span>
-              <button class="warn" data-clear="${i}">Clear typed scores</button></div>
-          <div class="gridwrap"><table class="grid"><tr><th class="l">Archer</th>${Array.from({ length: n }, (_, e) => `<th>E${e + 1}</th>`).join("")}<th>SO</th><th class="tc">Total</th></tr>`;
-        ["a", "b"].forEach(k => {
-          const x = m[k], man = sideOf(st, i, k);
-          const cells = x.ends.map((v, e) => x.kinds[e] === "off"
-            ? `<td><input class="cell off" value="${v}" readonly tabindex="-1" title="Official score"></td>`
-            : `<td><input class="cell ${x.kinds[e] === "man" ? "man" : ""}" data-f="${i}.${k}.${e + 1}" type="number" inputmode="numeric" min="0" value="${v ?? ""}"></td>`).join("");
-          const so = x.offSo ? `<td><input class="cell off" value="${esc(x.so)}" readonly tabindex="-1"></td>`
-            : `<td><input class="cell ${x.so !== null ? "man" : ""}" data-f="${i}.${k}.so" type="number" inputmode="numeric" min="0" value="${esc(x.so ?? "")}"></td>`;
+        const isSO = v.cur === "so";
+        const e = isSO ? null : v.cur - 1;
+        // End tabs with totals
+        const tabs = Array.from({ length: n }, (_, x) => {
+          const done = isDone(m.a, x) && isDone(m.b, x), official = m.a.kinds[x] === "off" && m.b.kinds[x] === "off";
+          const t = (m.a.ends[x] ?? "–") + "–" + (m.b.ends[x] ?? "–");
+          return `<button class="etab ${v.cur === x + 1 ? "on" : ""} ${done ? "done" : ""} ${official ? "offl" : ""}" data-end="${i}.${x + 1}"><b>E${x + 1}</b><small>${m.a.ends[x] !== null || m.b.ends[x] !== null ? t : ""}</small></button>`;
+        }).join("") + `<button class="etab so ${isSO ? "on" : ""} ${m.state === "so" ? "hot" : ""}" data-end="${i}.so"><b>SO</b><small>${m.a.so !== null || m.b.so !== null ? `${esc(m.a.so ?? "–")}–${esc(m.b.so ?? "–")}` : m.state === "so" ? "tied" : ""}</small></button>`;
+
+        const row = k => {
+          const x = m[k], man = sideOf(st, i, k), sel = v.k === k;
           const nm = man.name || (data && data.matches[i] ? data.matches[i][k].name : "");
-          h += `<tr><td class="l"><input class="nameIn" data-f="${i}.${k}.name" value="${esc(nm)}" placeholder="${k === "a" ? "Archer A" : "Archer B"}"><div class="seedx">${x.seed ? "Seed " + x.seed : ""}</div>
-                <div class="totm"><small>TOTAL</small>${x.total}${m.winner === k ? `<span class="w">WINNER</span>` : ""}</div></td>
-                ${cells}${so}<td class="tc"><span class="totc">${x.total}</span>${m.winner === k ? `<div class="winmark">WINNER</div>` : ""}</td></tr>`;
-        });
-        h += `</table></div></div>`;
+          let boxes, endTxt;
+          if (isSO) {
+            const val = x.so;
+            boxes = x.offSo ? `<span class="arw off">${esc(val)}</span>` : `<button class="arw ${val !== null ? "fill" : ""} ${sel ? "cur" : ""}" data-arw="${i}.${k}.so">${esc(val ?? "")}</button>`;
+            endTxt = `<span class="etot"><small>SO</small>${esc(val ?? "–")}</span>`;
+          } else if (x.kinds[e] === "off") {
+            boxes = `<span class="offend">Official · ${x.ends[e]}</span>`;
+            endTxt = `<span class="etot"><small>END</small>${x.ends[e]}</span>`;
+          } else {
+            const rowv = man.arrows["e" + (e + 1)] || {};
+            const legacy = !Object.keys(rowv).length && man.ends["e" + (e + 1)] !== undefined;
+            boxes = Array.from({ length: arrows }, (_, a) => {
+              const val = rowv["a" + (a + 1)];
+              const curBox = sel && (v.j === a + 1 || (v.j === null && val === undefined && Array.from({ length: a }, (_, z) => rowv["a" + (z + 1)]).every(z => z !== undefined)));
+              return `<button class="arw ${val !== undefined ? "fill" : ""} ${val === "X" ? "x" : ""} ${val === "M" ? "miss" : ""} ${curBox ? "cur" : ""}" data-arw="${i}.${k}.${a + 1}">${val ?? ""}</button>`;
+            }).join("") + (legacy ? `<span class="legacy" title="End total typed in an older version">=${man.ends["e" + (e + 1)]}</span>` : "");
+            endTxt = `<span class="etot"><small>END</small>${x.ends[e] ?? 0}</span>`;
+          }
+          return `<div class="arow ${sel ? "sel" : ""} ${m.winner === k ? "won" : ""}" data-row="${i}.${k}">
+              <div class="aname"><input class="nameIn" data-f="${i}.${k}.name" value="${esc(nm)}" placeholder="${k === "a" ? "Archer A" : "Archer B"}">${x.seed ? `<span class="seedx">Seed ${x.seed}</span>` : ""}${m.winner === k ? `<span class="winmark">WINNER</span>` : ""}</div>
+              <div class="aline"><div class="arws">${boxes}</div>${endTxt}<span class="ttot"><small>TOTAL</small>${x.total}</span></div></div>`;
+        };
+
+        const bothFull = !isSO && isDone(m.a, e) && isDone(m.b, e);
+        const nextLabel = isSO ? "" : v.cur < n ? `Next: End ${v.cur + 1} ▶` : m.state === "so" ? "Go to shoot-off ▶" : "";
+        h += `<div class="mcard ${air ? "air" : ""}">
+          <div class="mhead"><b>${m.label}</b><span class="stx">${m.state === "done" ? "Final" : m.state === "so" ? `Tied after E${n}: shoot-off` : m.state === "live" ? "In progress" : "Not started"}</span>
+            <button class="warn" data-clear="${i}">Clear typed scores</button></div>
+          <div class="etabs">${tabs}</div>
+          <div class="ehead">${isSO ? "Shoot-off · 1 arrow each" : `End ${v.cur} of ${n}`}${isSO ? "" : ` <span class="hint">· max ${max}</span>`}</div>
+          ${row("a")}${row("b")}
+          <div class="keypad ${face === "5" ? "k5" : ""}">${keys.map(kv => `<button class="key ${kv === "X" ? "kx" : kv === "M" ? "km" : ""}" data-key="${i}.${kv}">${kv}</button>`).join("")}<button class="key kdel" data-key="${i}.del" title="Delete">⌫</button></div>
+          <div class="enav">${!isSO && v.cur > 1 ? `<button data-go="${i}.${v.cur - 1}">◀ End ${v.cur - 1}</button>` : isSO ? `<button data-go="${i}.${n}">◀ End ${n}</button>` : "<span></span>"}
+            ${nextLabel ? `<button class="${bothFull ? "primary" : ""}" data-go="${i}.${v.cur < n ? v.cur + 1 : "so"}">${nextLabel}</button>` : ""}</div>
+        </div>`;
       });
-      h += `<p class="note">Typed numbers show on the overlay right away${CLOUD ? " (and on every other open scoring panel)" : ""}. When Eyes On Score posts an end, its number replaces the typed one and the box turns green and locks; keep typing in the next end. Names come from Eyes On Score; edit only if needed.</p>`;
+      h += `<p class="note">Tap a score on the keypad to fill the highlighted box; after archer A’s last arrow it moves to archer B. Tap any box to fix it, or tap an end tab (E1, E2…) to go back and fix that end. Keyboard: X, 0 = 10, 1–9, M, Backspace. When Eyes On Score posts an end, it replaces the typed arrows and that end locks.</p>`;
+      const nameFocus = typingName() ? document.activeElement.dataset.f : null;
       $("control").innerHTML = h;
-      if (keepFocus && active) { const el = document.querySelector(`[data-f="${active}"]`); if (el) { el.focus(); try { const v = el.value; el.value = ""; el.value = v; } catch {} } }
+      if (nameFocus) { const el = document.querySelector(`[data-f="${nameFocus}"]`); if (el) { el.focus(); const val = el.value; el.value = ""; el.value = val; } }
     }
+
+    function enterValue(i, val) {
+      const st = Store.st, { n, arrows, matches } = buildMatches(data, st), m = matches[i], v = view[i];
+      if (v.cur === "so") {
+        if (val === "del") { if (!m[v.k].offSo) Store.commit({ [`m/m${i}/${v.k}/so`]: null }); return; }
+        if (!m[v.k].offSo) Store.commit({ [`m/m${i}/${v.k}/so`]: val });
+        if (v.k === "a") v.k = "b";
+        return render();
+      }
+      const e = v.cur, other = v.k === "a" ? "b" : "a";
+      if (m[v.k].kinds[e - 1] === "off") { if (m[other].kinds[e - 1] !== "off") { v.k = other; v.j = null; render(); } return; }
+      const rowv = sideOf(st, i, v.k).arrows["e" + e] || {};
+      const base = `m/m${i}/${v.k}/arrows/e${e}/a`;
+      if (val === "del") {
+        let j = v.j;
+        if (!j) { for (let a = arrows; a >= 1; a--) if (rowv["a" + a] !== undefined) { j = a; break; } }
+        if (!j && v.k === "b" && m.a.kinds[e - 1] !== "off") { v.k = "a"; v.j = null; return enterValue(i, "del"); } // nothing to undo for B yet: undo A's last arrow
+        if (j) Store.commit({ [base + j]: null });
+        v.j = null; return render();
+      }
+      let j = v.j;
+      if (!j) { for (let a = 1; a <= arrows; a++) if (rowv["a" + a] === undefined) { j = a; break; } }
+      if (!j) { // this archer's end is full: move to the other archer
+        if (v.k === "a") { v.k = "b"; v.j = null; return enterValue(i, val); }
+        return flash(i);
+      }
+      const patch = { [base + j]: val };
+      if (sideOf(st, i, v.k).ends["e" + e] !== undefined) patch[`m/m${i}/${v.k}/ends/e${e}`] = null; // arrows replace an old typed total
+      Store.commit(patch);
+      v.j = null;
+      const filled = Object.keys(rowv).length + (rowv["a" + j] === undefined ? 1 : 0);
+      if (filled >= arrows && v.k === "a") v.k = "b";
+      render();
+    }
+    function flash(i) { const pad = document.querySelectorAll(".keypad")[i]; if (pad) { pad.classList.remove("shake"); void pad.offsetWidth; pad.classList.add("shake"); } }
 
     $("control").addEventListener("input", e => {
       const f = e.target.dataset.f; if (!f) return;
-      const [i, k, what] = f.split(".");
-      const base = `m/m${i}/${k}/`, v = e.target.value.trim();
-      if (what === "name") Store.commit({ [base + "name"]: v || null });
-      else if (what === "so") Store.commit({ [base + "so"]: v === "" ? null : v });
-      else Store.commit({ [base + "ends/e" + what]: v === "" ? null : v });
+      const [i, k] = f.split(".");
+      Store.commit({ [`m/m${i}/${k}/name`]: e.target.value.trim() || null });
     });
-    $("control").addEventListener("keydown", e => {
-      if (e.key !== "Enter" || !e.target.dataset.f) return;
-      e.preventDefault();
-      const all = [...document.querySelectorAll("input[data-f]:not([readonly])")].filter(x => !x.classList.contains("nameIn"));
-      const at = all.indexOf(e.target); if (all[at + 1]) all[at + 1].focus(); else e.target.blur();
+    $("control").addEventListener("change", e => {
+      if (e.target.id === "nEnds") Store.commit({ nEnds: Math.max(1, Math.min(12, num(e.target.value, 0))) });
+      if (e.target.id === "nArrows") Store.commit({ arrows: Math.max(1, Math.min(12, num(e.target.value, 0))) });
+      if (e.target.id === "face") Store.commit({ face: e.target.value });
     });
-    $("control").addEventListener("change", e => { if (e.target.id === "nEnds") Store.commit({ nEnds: Math.max(1, Math.min(12, num(e.target.value, 0))) }); });
     $("control").addEventListener("click", e => {
-      const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.air !== undefined) Store.commit({ onAir: b.dataset.air === "auto" ? "auto" : Number(b.dataset.air) });
-      else if (b.id === "bHide") Store.commit({ hidden: !Store.st.hidden });
-      else if (b.dataset.clear !== undefined) {
+      const b = e.target.closest("button"); if (!b) {
+        const r = e.target.closest(".arow"); if (r && !e.target.closest("input")) { const [i, k] = r.dataset.row.split("."); view[i].k = k; view[i].j = null; render(); }
+        return;
+      }
+      if (b.dataset.key) { const [i, val] = b.dataset.key.split("."); return enterValue(Number(i), val); }
+      if (b.dataset.arw) { const [i, k, j] = b.dataset.arw.split("."); view[i].k = k; view[i].j = j === "so" ? null : Number(j); return render(); }
+      if (b.dataset.end || b.dataset.go) { const [i, x] = (b.dataset.end || b.dataset.go).split("."); view[i].cur = x === "so" ? "so" : Number(x); view[i].k = "a"; view[i].j = null; return render(); }
+      if (b.dataset.air !== undefined) return Store.commit({ onAir: b.dataset.air === "auto" ? "auto" : Number(b.dataset.air) });
+      if (b.id === "bHide") return Store.commit({ hidden: !Store.st.hidden });
+      if (b.dataset.clear !== undefined) {
         const i = Number(b.dataset.clear);
-        if (b.dataset.armed) Store.commit({ [`m/m${i}/a/ends`]: null, [`m/m${i}/a/so`]: null, [`m/m${i}/b/ends`]: null, [`m/m${i}/b/so`]: null });
+        if (b.dataset.armed) { Store.commit({ [`m/m${i}/a/ends`]: null, [`m/m${i}/a/arrows`]: null, [`m/m${i}/a/so`]: null, [`m/m${i}/b/ends`]: null, [`m/m${i}/b/arrows`]: null, [`m/m${i}/b/so`]: null }); view[i].cur = 1; view[i].k = "a"; view[i].j = null; }
         else { b.dataset.armed = "1"; b.textContent = "Tap again to clear"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Clear typed scores"; } }, 3000); }
       }
     });
+    // Keyboard entry (desktop / OBS dock): goes to the match whose card was last tapped, else the one on screen.
+    let lastMatch = 0;
+    $("control").addEventListener("pointerdown", e => { const c = e.target.closest(".mcard"); if (c) lastMatch = [...document.querySelectorAll(".mcard")].indexOf(c); });
+    document.addEventListener("keydown", e => {
+      if (typingName() || e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toUpperCase();
+      const val = k === "X" ? "X" : k === "M" ? "M" : k === "0" ? "10" : /^[1-9]$/.test(k) ? k : k === "BACKSPACE" || k === "DELETE" ? "del" : null;
+      if (!val) return;
+      e.preventDefault();
+      const face = Store.st.face;
+      if (face === "5" && /^\d+$/.test(val) && num(val) > 5) return flash(lastMatch);
+      enterValue(lastMatch, val);
+    });
 
-    // Re-render on changes; while someone is typing, keep their cursor in place.
     let rt = 0;
     Store.onChange(src => {
       if (src === "status") { const p = $("pills"); if (p) p.innerHTML = pills(); return; }
-      clearTimeout(rt); rt = setTimeout(() => render(!!typing()), src === "local" ? 300 : 0);
+      clearTimeout(rt); rt = setTimeout(render, src === "local" ? 0 : 0);
     });
 
     async function refresh() {
       if (T === "manual") return;
       try { data = await loadFinals(T, G); ok = true; lastFetch = Date.now(); reconcile(); }
       catch (e) { ok = false; }
-      render(!!typing());
+      render();
     }
     Store.start(true);
     render(); refresh();
