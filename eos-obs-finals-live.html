@@ -85,6 +85,17 @@
   .pill i{width:8px;height:8px;border-radius:50%;background:#888}
   .pill.ok i{background:var(--win)} .pill.bad i{background:#e5484d}
   .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#121826;border:1px solid #1f2738;border-radius:10px;padding:10px;margin-bottom:12px}
+  .srcpick{max-width:900px;margin:12px auto 0;padding:0 12px;font-family:system-ui,sans-serif}
+  .srcpick details{background:#121826;border:1px solid #1f2738;border-radius:10px;padding:10px 12px}
+  .srcpick summary{cursor:pointer;font-size:14px;color:#cfd6e2} .srcpick summary b{color:#fff}
+  .srcpick .sp-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .srcpick input{flex:1;min-width:180px;font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid #2a3448;background:#0b0f17;color:#fff}
+  .srcpick button{font:inherit;font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid #2a3448;background:#1c2434;color:#fff;cursor:pointer;font-weight:600}
+  .srcpick button.go{background:var(--accent);border-color:transparent}
+  .srcpick .sp-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .srcpick .sp-list button{text-align:left;font-weight:500} .srcpick .sp-list button small{color:var(--muted);margin-left:6px}
+  .srcpick .sp-msg{font-size:13px;color:var(--muted);margin-top:8px}
+  .srcpick .sp-pair{font-size:12.5px;color:var(--muted);display:block;margin-top:2px}
   .bar label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
   .seg{display:inline-flex;border:1px solid #2a3448;border-radius:8px;overflow:hidden}
   .seg button{border:0;border-radius:0;background:#0b0f17;color:#cfd6e2;padding:7px 11px;font-weight:600}
@@ -316,15 +327,49 @@
     const info = await loadRounds(tid);
     const fr = finalsRound(info.rounds);
     if (!fr) return { name: info.name, round: "Finals", matches: [] };
-    const j = await api("bracket_tournament_score_list", { is_private: "false", id: fr.id, for_fav: "false" });
-    const sr = (j.data && j.data.sortingResult) || {};
-    const obj = !Array.isArray(sr) && (sr[group] || (Object.keys(sr).length === 1 ? Object.values(sr)[0] : null));
+    const slotsOf = async round => {
+      const j = await api("bracket_tournament_score_list", { is_private: "false", id: round.id, for_fav: "false" });
+      const sr = (j.data && j.data.sortingResult) || {};
+      const obj = !Array.isArray(sr) && (sr[group] || (Object.keys(sr).length === 1 ? Object.values(sr)[0] : null));
+      return obj ? Object.keys(obj).filter(k => /^\d+$/.test(k)).sort((a, b) => a - b).map(k => obj[k]) : [];
+    };
+    const slots = await slotsOf(fr);
     const matches = [];
-    if (obj) {
-      const slots = Object.keys(obj).filter(k => /^\d+$/.test(k)).sort((a, b) => a - b).map(k => obj[k]);
-      for (let i = 0; i < slots.length; i += 2) matches.push({ a: official(slots[i]), b: official(slots[i + 1]) });
+    for (let i = 0; i < slots.length; i += 2) matches.push({ a: official(slots[i]), b: official(slots[i + 1]) });
+    // Medal matches not filled in yet: take the names from the semifinals (winners -> gold, losers -> bronze)
+    const named = matches.length >= 2 && matches.slice(0, 2).every(m => m.a && m.b && m.a.name && m.b.name);
+    const fi = info.rounds.indexOf(fr);
+    if (!named && fi > 0) {
+      try {
+        const semi = await slotsOf(info.rounds[fi - 1]);
+        const res = [];
+        for (let i = 0; i + 1 < semi.length && res.length < 2; i += 2) res.push(semiResult(semi[i], semi[i + 1]));
+        const blank = (name, seed) => ({ ...official(null), bye: false, name: name || "", seed: seed || 0 });
+        [0, 1].forEach(mi => {
+          const pick = r => r ? (mi === 0 ? r.win : r.lose) : null;
+          const ea = pick(res[0]), eb = pick(res[1]);
+          const m = matches[mi] || (matches[mi] = { a: blank(), b: blank() });
+          if ((!m.a || !m.a.name) && ea) m.a = blank(ea.name, ea.seed);
+          if ((!m.b || !m.b.name) && eb) m.b = blank(eb.name, eb.seed);
+        });
+      } catch {}
     }
     return { name: info.name, round: fr.name, matches };
+  }
+
+  // Semifinal result: decided once both archers have shot every arrow; a tie goes to the shoot-off placing (tie_score 1).
+  function semiResult(sa, sb) {
+    const ok = s => s && s.name && String(s.name).toUpperCase() !== "BYE";
+    if (!ok(sa) || !ok(sb)) return null;
+    const done = s => num(s.total_arrow_count, 0) > 0 && num(s.total_attended_arrows_count, 0) >= num(s.total_arrow_count, 0);
+    const p = s => ({ name: String(s.name).trim(), seed: num(s.rank, 0) });
+    if (!done(sa) || !done(sb)) return null;
+    const ta = num(sa.total_score, 0), tb = num(sb.total_score, 0);
+    let aWin = null;
+    if (ta !== tb) aWin = ta > tb;
+    else if (num(sa.tie_score, 0) === 1 || num(sb.tie_score, 0) === 1) aWin = num(sa.tie_score, 0) === 1;
+    if (aWin === null) return null;
+    return aWin ? { win: p(sa), lose: p(sb) } : { win: p(sb), lose: p(sa) };
   }
 
   // An end counts as official once the archer's arrow count covers it (Eyes On Score fills unshot ends with 0).
@@ -336,7 +381,8 @@
     const endsShot = perEnd ? Math.floor(shot / perEnd) : 0;
     const ends = [];
     for (let e = 1; e <= nEnds; e++) ends.push(e <= endsShot ? num(s["end_" + e], null) : null);
-    const so = s.tie_score === null || s.tie_score === undefined || s.tie_score === "" ? null : s.tie_score;
+    // Eyes On Score stores a tied match's shoot-off as a placing (tie_score 1 = won, 2 = lost), not the arrow: show W / L.
+    const tp = num(s.tie_score, 0), so = tp === 1 ? "W" : tp === 2 ? "L" : null;
     return { bye, name: bye ? "" : s.name, seed: num(s.rank, 0), nEnds, perEnd, ends, total: num(s.total_score, 0), endsShot,
              flagged: s.winner == 1 || s.is_winner === "1", so };
   }
@@ -353,6 +399,10 @@
   const CLOUD = !!(DB && ROOM && /^https:\/\//.test(DB));
   const ROOM_URL = CLOUD ? `${DB}/rooms/${ROOM}.json` : "";
   const LSKEY = "eosFinals|" + (CLOUD ? "room:" + ROOM : T + "|" + G);
+  // Tournament/division picked on the scoring page ("Pick match from Eyes On Score") wins over the link's own t/g,
+  // and syncs to every device in the room.
+  const curT = () => (Store.st.src && Store.st.src.t) || T;
+  const curG = () => (Store.st.src && Store.st.src.t ? Store.st.src.g : G) || "Finals";
 
   const DEFAULT_FACE = "7"; // this tournament: 7-ring scoring (7…1, M)
   const MAX_ARROW = { "5": 5, "7": 7, "10": 10 };
@@ -360,7 +410,8 @@
   function norm(s) {
     s = s && typeof s === "object" ? s : {};
     const o = { onAir: s.onAir === 0 || s.onAir === 1 ? s.onAir : "auto", hidden: !!s.hidden, nEnds: num(s.nEnds, 0), arrows: num(s.arrows, 0),
-                face: ["5", "7", "10"].includes(String(s.face)) ? String(s.face) : DEFAULT_FACE, ts: num(s.ts, 0), m: {} };
+                face: ["5", "7", "10"].includes(String(s.face)) ? String(s.face) : DEFAULT_FACE, ts: num(s.ts, 0), m: {},
+                src: s.src && typeof s.src === "object" && s.src.t ? { t: String(s.src.t), g: String(s.src.g || ""), tname: String(s.src.tname || "") } : null };
     for (const mk of ["m0", "m1"]) {
       const mm = (s.m && s.m[mk]) || {};
       o.m[mk] = {};
@@ -471,7 +522,7 @@
   const sideOf = (st, i, k) => st.m["m" + i][k];
   const DEFAULT_ENDS = 3, DEFAULT_ARROWS = 5;
   const arrowPts = (v, face) => v === "X" ? MAX_ARROW[face] : v === "M" ? 0 : num(v, 0);
-  const soPts = (v, face) => v === "X" ? arrowPts("X", face) + 0.5 : arrowPts(v, face); // in a shoot-off an X beats a 10
+  const soPts = (v, face) => v === "W" ? 99 : v === "L" ? -1 : v === "X" ? arrowPts("X", face) + 0.5 : arrowPts(v, face); // in a shoot-off an X beats a 10; W/L = official result
 
   function mergeMatch(off, st, i, fmt) {
     const { n, arrows, face } = fmt;
@@ -492,16 +543,18 @@
       const total = anyManual || !o ? sum : Math.max(o.total, sum);
       const offSo = !!(o && o.so !== null);
       const so = offSo ? String(o.so) : (m.so !== "" ? m.so : null);
-      return { name: m.name || (o && o.name) || (k === "a" ? "Archer A" : "Archer B"), seed: o ? o.seed : 0, ends, kinds, shot, arrowRows, total, so, offSo, anyManual,
+      return { name: (m.name || "").replace(/\s+/g, " ").trim() || (o && o.name) || (k === "a" ? "Archer A" : "Archer B"), seed: o ? o.seed : 0, ends, kinds, shot, arrowRows, total, so, offSo, anyManual,
                flagged: o ? o.flagged : false, done: kinds.filter(x => x === "off" || x === "man").length, started: kinds.some(Boolean) };
     });
     const [a, b] = sides;
     const complete = a.done === n && b.done === n && n > 0;
     let winner = null;
-    if (a.flagged !== b.flagged && !a.anyManual && !b.anyManual) winner = a.flagged ? "a" : "b";
-    else if (complete) {
+    // Decided only once both archers have finished every end. Eyes On Score's "winner" mark can appear on the leader
+    // mid-match, so it only settles a tied one-arrow shoot-off whose arrows score the same (closest to center).
+    if (complete) {
       if (a.total !== b.total) winner = a.total > b.total ? "a" : "b";
       else if (a.so !== null && b.so !== null && soPts(a.so, face) !== soPts(b.so, face)) winner = soPts(a.so, face) > soPts(b.so, face) ? "a" : "b";
+      else if (a.so !== null && b.so !== null && a.flagged !== b.flagged && !a.anyManual && !b.anyManual) winner = a.flagged ? "a" : "b";
     }
     const started = a.started || b.started;
     const state = winner ? "done" : complete ? "so" : started ? "live" : "wait";
@@ -575,7 +628,7 @@
           ${arr}${ends}${inSO ? `<span class="cell-end so">${esc(x.so ?? "–")}</span>` : ""}
           <span class="cell-tot ${tNew ? "new" : ""}">${x.total}</span></div>`;
       };
-      const lab = `<div class="brow lab">${anySeed ? "<span></span>" : ""}<span class="l">${esc(T === "manual" ? "" : G)}</span>
+      const lab = `<div class="brow lab">${anySeed ? "<span></span>" : ""}<span class="l">${esc(curT() === "manual" ? "" : curG())}</span>
         ${showArrows ? `<span class="cur">End ${ce} arrows</span>` : ""}
         ${Array.from({ length: n }, (_, e) => `<span class="${e + 1 === ce && !inSO ? "cur" : ""}">${e + 1}</span>`).join("")}
         ${inSO ? `<span class="cur">SO</span>` : ""}<span>Total</span></div>`;
@@ -590,10 +643,11 @@
         <div class="board" style="--cols:${cols}">${lab}${row(m.a, "a")}${row(m.b, "b")}</div>`;
     }
     async function refresh() {
-      if (T !== "manual") { try { data = await loadFinals(T, G); } catch (e) { console.warn(e); } }
+      if (curT() !== "manual") { try { data = await loadFinals(curT(), curG()); } catch (e) { console.warn(e); } } else data = null;
       render();
     }
-    Store.onChange(src => { if (src !== "status") render(); });
+    let srcSig = JSON.stringify(Store.st.src);
+    Store.onChange(src => { if (src === "status") return; const sg = JSON.stringify(Store.st.src); if (sg !== srcSig) { srcSig = sg; data = null; refresh(); } else render(); });
     Store.start(false);
     render(); refresh();
     setInterval(refresh, Math.max(3, num(P.get("poll"), 5)) * 1000);
@@ -604,6 +658,63 @@
      Tap a value: it fills the selected archer's next empty arrow (after archer A's last arrow it moves to B).
      Tap any box to fix that arrow; tap an earlier end tab to fix that end. "Next end" opens the next end. */
   const keypadFor = face => face === "7" ? ["7", "6", "5", "4", "3", "2", "1", "M"] : face === "5" ? ["X", "5", "4", "3", "2", "1", "M"] : ARROW_VALS;
+  /* ---------- "Pick match from Eyes On Score" (scoring page) ----------
+     Choose the tournament and division here; the gold and bronze match names fill in from Eyes On Score
+     (from the semifinal results if the medal matches aren't set up there yet). Shared with every device in the room. */
+  function setupPicker(onPick) {
+    const box = document.createElement("div");
+    box.className = "srcpick";
+    box.innerHTML = `<details id="spD"><summary id="spS"></summary>
+      <div class="sp-row"><input id="spQ" placeholder="Tournament name, e.g. Texas Ringer"><button class="go" id="spF">Find</button></div>
+      <div class="sp-msg" id="spM">Pick the tournament, then the division. The gold and bronze names fill in from Eyes On Score; you can still type scores.</div>
+      <div class="sp-list" id="spL"></div></details>`;
+    $("control").parentNode.insertBefore(box, $("control"));
+    const sum = () => {
+      const src = Store.st.src;
+      $("spS").innerHTML = src ? `Eyes On Score match: <b>${esc(src.tname || "Tournament")} · ${esc(src.g)}</b> — change`
+        : T !== "manual" ? `Eyes On Score match: <b>${esc(G)}</b> (from the link) — change` : `<b>Pick the match from Eyes On Score</b> so names fill in automatically`;
+    };
+    sum(); Store.onChange(sum);
+    const find = async () => {
+      $("spM").textContent = "Searching…"; $("spL").innerHTML = "";
+      try {
+        const params = { is_private: "false", page: "1", tournament_status: "", source: "globalSearch" };
+        if ($("spQ").value.trim()) params.search = $("spQ").value.trim();
+        const j = await api("tournament_list", params);
+        const list = (j.data && j.data.tournamentData) || [];
+        $("spM").textContent = list.length ? "Pick the tournament:" : "No tournaments found. Try another name.";
+        $("spL").innerHTML = list.slice(0, 12).map(t => `<button data-t="${esc(t.tournaments_id)}" data-n="${esc(t.tournament_name)}">${esc(t.tournament_name)}<small>${esc(t.start_date || "")}</small></button>`).join("");
+      } catch (e) { $("spM").textContent = "Couldn’t reach Eyes On Score."; }
+    };
+    const divisions = async (t, tname) => {
+      $("spM").textContent = "Loading divisions…"; $("spL").innerHTML = "";
+      try {
+        const info = await loadRounds(t), fr = finalsRound(info.rounds);
+        if (!fr) { $("spM").textContent = "This tournament has no elimination bracket."; return; }
+        const j = await api("bracket_tournament_score_list", { is_private: "false", id: fr.id, for_fav: "false" });
+        let divs = Object.keys(((j.data && j.data.sortingResult) && !Array.isArray(j.data.sortingResult) ? j.data.sortingResult : {}) || {});
+        if (!divs.length) { // finals not built yet: take the divisions from the earlier rounds
+          const all = await Promise.all(info.rounds.map(r => api("bracket_tournament_score_list", { is_private: "false", id: r.id, for_fav: "false" }).catch(() => null)));
+          divs = [...new Set(all.flatMap(x => x && x.data && x.data.sortingResult && !Array.isArray(x.data.sortingResult) ? Object.keys(x.data.sortingResult) : []))];
+        }
+        $("spM").textContent = divs.length ? `${tname}: pick the division` : "No divisions in the bracket yet.";
+        $("spL").innerHTML = divs.map(g => `<button data-g="${esc(g)}" data-t="${esc(t)}" data-n="${esc(tname)}">${esc(g)}</button>`).join("");
+      } catch (e) { $("spM").textContent = "Couldn’t load the bracket."; }
+    };
+    $("spF").onclick = find;
+    $("spQ").onkeydown = e => { if (e.key === "Enter") find(); };
+    $("spL").onclick = e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.g !== undefined) {
+        // New match: use Eyes On Score's names (clear typed ones); typed scores stay unless cleared on each card.
+        Store.commit({ src: { t: b.dataset.t, g: b.dataset.g, tname: b.dataset.n },
+          "m/m0/a/name": null, "m/m0/b/name": null, "m/m1/a/name": null, "m/m1/b/name": null });
+        $("spD").open = false; $("spM").textContent = ""; $("spL").innerHTML = "";
+        onPick();
+      } else divisions(b.dataset.t, b.dataset.n);
+    };
+  }
+
   function runControl() {
     document.documentElement.classList.add("page"); document.body.classList.add("page");
     $("control").classList.remove("hidden");
@@ -635,7 +746,7 @@
     const isDone = (x, e) => x.kinds[e] === "off" || x.kinds[e] === "man";
 
     function pills() {
-      const eos = T === "manual" ? `<span class="pill"><i></i>Manual only</span>`
+      const eos = curT() === "manual" ? `<span class="pill"><i></i>Manual only</span>`
         : `<span class="pill ${ok === true ? "ok" : ok === false ? "bad" : ""}"><i></i>${ok === true ? "Eyes On Score · " + new Date(lastFetch).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }) : ok === false ? "Can’t reach Eyes On Score" : "Connecting…"}</span>`;
       const pend = Object.keys(Store.pending).length;
       const cloud = !CLOUD ? "" : `<span class="pill ${Store.cloud === "ok" && !pend ? "ok" : Store.cloud === "error" ? "bad" : ""}"><i></i>${Store.cloud === "ok" ? (pend ? "Remote sync · sending…" : "Remote sync on") : Store.cloud === "error" ? "Remote sync offline · will resend" : "Remote sync connecting…"}</span>`;
@@ -646,7 +757,7 @@
       const st = Store.st, fmt = buildMatches(data, st), { n, arrows, face, max, matches } = fmt;
       const keys = keypadFor(face);
       const seg = (val, label) => `<button data-air="${val}" class="${String(st.onAir) === String(val) ? "on" : ""}">${label}</button>`;
-      let h = `<div class="ctl-top"><h1><small>${esc(data ? data.name : "Finals live scoring")}</small>${T === "manual" ? "Finals" : esc(G) + " · " + esc(data ? data.round : "Finals")}</h1><span id="pills">${pills()}</span></div>
+      let h = `<div class="ctl-top"><h1><small>${esc(data ? data.name : "Finals live scoring")}</small>${curT() === "manual" ? "Finals" : esc(curG()) + " · " + esc(data ? data.round : "Finals")}</h1><span id="pills">${pills()}</span></div>
         <div class="bar">
           <label>On screen</label><span class="seg">${seg("auto", "Auto")}${seg(0, "Gold")}${seg(1, "Bronze")}</span>
           <button id="bHide" class="${st.hidden ? "primary" : ""}">${st.hidden ? "Overlay hidden · Show" : "Hide overlay"}</button>
@@ -785,7 +896,8 @@
     $("control").addEventListener("input", e => {
       const f = e.target.dataset.f; if (!f) return;
       const [i, k] = f.split(".");
-      Store.commit({ [`m/m${i}/${k}/name`]: e.target.value.trim() || null });
+      // keep spaces while typing ("First Last"); names are tidied where they're shown
+      Store.commit({ [`m/m${i}/${k}/name`]: e.target.value.replace(/^\s+/, "") || null });
     });
     $("control").addEventListener("change", e => {
       if (e.target.id === "nEnds") Store.commit({ nEnds: Math.max(1, Math.min(12, num(e.target.value, 0))) });
@@ -829,11 +941,15 @@
     });
 
     async function refresh() {
-      if (T === "manual") return;
-      try { data = await loadFinals(T, G); ok = true; lastFetch = Date.now(); reconcile(); }
+      if (curT() === "manual") { data = null; render(); return; }
+      try { data = await loadFinals(curT(), curG()); ok = true; lastFetch = Date.now(); reconcile(); }
       catch (e) { ok = false; }
       render();
     }
+    // When another device picks a different match, load it here too
+    let srcSig = JSON.stringify(Store.st.src);
+    Store.onChange(() => { const sg = JSON.stringify(Store.st.src); if (sg !== srcSig) { srcSig = sg; data = null; refresh(); } });
+    setupPicker(() => refresh());
     Store.start(true);
     render(); refresh();
     setInterval(refresh, Math.max(3, num(P.get("poll"), 5)) * 1000);
