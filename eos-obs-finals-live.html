@@ -86,16 +86,21 @@
   .pill.ok i{background:var(--win)} .pill.bad i{background:#e5484d}
   .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#121826;border:1px solid #1f2738;border-radius:10px;padding:10px;margin-bottom:12px}
   .srcpick{max-width:900px;margin:12px auto 0;padding:0 12px;font-family:system-ui,sans-serif}
-  .srcpick details{background:#121826;border:1px solid #1f2738;border-radius:10px;padding:10px 12px}
-  .srcpick summary{cursor:pointer;font-size:14px;color:#cfd6e2} .srcpick summary b{color:#fff}
+  .srcpick .hidden{display:none!important}
+  .srcpick .sp-card{background:#121826;border:1px solid #1f2738;border-radius:10px;padding:12px}
+  .srcpick .sp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:#cfd6e2} .srcpick .sp-head b{color:#fff}
   .srcpick .sp-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .srcpick input{flex:1;min-width:180px;font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid #2a3448;background:#0b0f17;color:#fff}
   .srcpick button{font:inherit;font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid #2a3448;background:#1c2434;color:#fff;cursor:pointer;font-weight:600}
   .srcpick button.go{background:var(--accent);border-color:transparent}
   .srcpick .sp-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
   .srcpick .sp-list button{text-align:left;font-weight:500} .srcpick .sp-list button small{color:var(--muted);margin-left:6px}
+  .srcpick .sp-lab{font-size:13px;color:var(--muted);margin:12px 0 8px}
+  .srcpick .sp-divs{display:flex;flex-wrap:wrap;gap:8px}
+  .srcpick .sp-divs button{font-size:15px;padding:10px 14px}
+  .srcpick .sp-divs button.on{background:var(--accent);border-color:transparent;box-shadow:0 0 0 2px #fff3}
   .srcpick .sp-msg{font-size:13px;color:var(--muted);margin-top:8px}
-  .srcpick .sp-pair{font-size:12.5px;color:var(--muted);display:block;margin-top:2px}
+  .srcpick .sp-ver{font-size:11px;color:#5d6678;text-align:right;margin-top:6px}
   .bar label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
   .seg{display:inline-flex;border:1px solid #2a3448;border-radius:8px;overflow:hidden}
   .seg button{border:0;border-radius:0;background:#0b0f17;color:#cfd6e2;padding:7px 11px;font-weight:600}
@@ -658,23 +663,49 @@
      Tap a value: it fills the selected archer's next empty arrow (after archer A's last arrow it moves to B).
      Tap any box to fix that arrow; tap an earlier end tab to fix that end. "Next end" opens the next end. */
   const keypadFor = face => face === "7" ? ["7", "6", "5", "4", "3", "2", "1", "M"] : face === "5" ? ["X", "5", "4", "3", "2", "1", "M"] : ARROW_VALS;
-  /* ---------- "Pick match from Eyes On Score" (scoring page) ----------
-     Choose the tournament and division here; the gold and bronze match names fill in from Eyes On Score
-     (from the semifinal results if the medal matches aren't set up there yet). Shared with every device in the room. */
+  /* ---------- Division buttons (scoring page) ----------
+     Always visible at the top: tap a division and the gold and bronze names fill in from Eyes On Score (from the
+     semifinal results if the medal matches aren't set up there yet). The choice is shared with every device in the room. */
   function setupPicker(onPick) {
     const box = document.createElement("div");
     box.className = "srcpick";
-    box.innerHTML = `<details id="spD"><summary id="spS"></summary>
-      <div class="sp-row"><input id="spQ" placeholder="Tournament name, e.g. Texas Ringer"><button class="go" id="spF">Find</button></div>
-      <div class="sp-msg" id="spM">Pick the tournament, then the division. The gold and bronze names fill in from Eyes On Score; you can still type scores.</div>
-      <div class="sp-list" id="spL"></div></details>`;
+    box.innerHTML = `<div class="sp-card">
+        <div class="sp-head"><span class="sp-t" id="spT"></span><button id="spChange">Change tournament</button></div>
+        <div class="sp-row hidden" id="spFind"><input id="spQ" placeholder="Tournament name, e.g. Texas Ringer"><button class="go" id="spF">Find</button></div>
+        <div class="sp-list hidden" id="spL"></div>
+        <div class="sp-lab" id="spDL">Tap the division you’re scoring — the gold and bronze names fill in from Eyes On Score:</div>
+        <div class="sp-divs" id="spD"></div>
+        <div class="sp-msg" id="spM"></div>
+        <div class="sp-ver">Page version: Nov 29 (division buttons)</div>
+      </div>`;
     $("control").parentNode.insertBefore(box, $("control"));
-    const sum = () => {
-      const src = Store.st.src;
-      $("spS").innerHTML = src ? `Eyes On Score match: <b>${esc(src.tname || "Tournament")} · ${esc(src.g)}</b> — change`
-        : T !== "manual" ? `Eyes On Score match: <b>${esc(G)}</b> (from the link) — change` : `<b>Pick the match from Eyes On Score</b> so names fill in automatically`;
-    };
-    sum(); Store.onChange(sum);
+    let tour = null, divsFor = null;   // tournament whose divisions are showing
+    const cur = () => { const src = Store.st.src; return src ? { t: src.t, g: src.g, n: src.tname } : T !== "manual" ? { t: T, g: G, n: "" } : null; };
+    const showFind = on => { $("spFind").classList.toggle("hidden", !on); $("spL").classList.toggle("hidden", !on); if (on) setTimeout(() => $("spQ").focus(), 0); };
+    async function loadDivs(t, n) {
+      tour = { t, n }; divsFor = t;
+      $("spT").innerHTML = `Tournament: <b>${esc(n || "loading…")}</b>`;
+      $("spD").innerHTML = ""; $("spM").textContent = "Loading divisions…";
+      try {
+        const info = await loadRounds(t);
+        if (!n) { tour.n = info.name; $("spT").innerHTML = `Tournament: <b>${esc(info.name || "Tournament")}</b>`; }
+        if (!info.rounds.length) { $("spM").textContent = "This tournament has no elimination bracket yet."; return; }
+        const all = await Promise.all(info.rounds.map(r => api("bracket_tournament_score_list", { is_private: "false", id: r.id, for_fav: "false" }).catch(() => null)));
+        const divs = [...new Set(all.flatMap(x => x && x.data && x.data.sortingResult && !Array.isArray(x.data.sortingResult) ? Object.keys(x.data.sortingResult) : []))];
+        $("spM").textContent = divs.length ? "" : "No divisions in the bracket yet.";
+        tour.divs = divs; drawDivs();
+      } catch (e) { $("spM").textContent = "Couldn’t reach Eyes On Score."; }
+    }
+    function drawDivs() {
+      const c = cur(), divs = (tour && tour.divs) || [];
+      $("spD").innerHTML = divs.map(g => `<button class="${c && c.t === tour.t && c.g === g ? "on" : ""}" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+    }
+    function sync() {
+      const c = cur();
+      if (!c) { $("spT").innerHTML = `<b>Find your tournament</b> to fill in the names automatically`; $("spDL").classList.add("hidden"); showFind(true); return; }
+      $("spDL").classList.remove("hidden");
+      if (divsFor !== c.t) loadDivs(c.t, c.n); else drawDivs();
+    }
     const find = async () => {
       $("spM").textContent = "Searching…"; $("spL").innerHTML = "";
       try {
@@ -682,37 +713,28 @@
         if ($("spQ").value.trim()) params.search = $("spQ").value.trim();
         const j = await api("tournament_list", params);
         const list = (j.data && j.data.tournamentData) || [];
-        $("spM").textContent = list.length ? "Pick the tournament:" : "No tournaments found. Try another name.";
+        $("spM").textContent = list.length ? "Tap the tournament:" : "No tournaments found. Try another name.";
         $("spL").innerHTML = list.slice(0, 12).map(t => `<button data-t="${esc(t.tournaments_id)}" data-n="${esc(t.tournament_name)}">${esc(t.tournament_name)}<small>${esc(t.start_date || "")}</small></button>`).join("");
       } catch (e) { $("spM").textContent = "Couldn’t reach Eyes On Score."; }
     };
-    const divisions = async (t, tname) => {
-      $("spM").textContent = "Loading divisions…"; $("spL").innerHTML = "";
-      try {
-        const info = await loadRounds(t), fr = finalsRound(info.rounds);
-        if (!fr) { $("spM").textContent = "This tournament has no elimination bracket."; return; }
-        const j = await api("bracket_tournament_score_list", { is_private: "false", id: fr.id, for_fav: "false" });
-        let divs = Object.keys(((j.data && j.data.sortingResult) && !Array.isArray(j.data.sortingResult) ? j.data.sortingResult : {}) || {});
-        if (!divs.length) { // finals not built yet: take the divisions from the earlier rounds
-          const all = await Promise.all(info.rounds.map(r => api("bracket_tournament_score_list", { is_private: "false", id: r.id, for_fav: "false" }).catch(() => null)));
-          divs = [...new Set(all.flatMap(x => x && x.data && x.data.sortingResult && !Array.isArray(x.data.sortingResult) ? Object.keys(x.data.sortingResult) : []))];
-        }
-        $("spM").textContent = divs.length ? `${tname}: pick the division` : "No divisions in the bracket yet.";
-        $("spL").innerHTML = divs.map(g => `<button data-g="${esc(g)}" data-t="${esc(t)}" data-n="${esc(tname)}">${esc(g)}</button>`).join("");
-      } catch (e) { $("spM").textContent = "Couldn’t load the bracket."; }
-    };
+    $("spChange").onclick = () => showFind($("spFind").classList.contains("hidden"));
     $("spF").onclick = find;
     $("spQ").onkeydown = e => { if (e.key === "Enter") find(); };
     $("spL").onclick = e => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.g !== undefined) {
-        // New match: use Eyes On Score's names (clear typed ones); typed scores stay unless cleared on each card.
-        Store.commit({ src: { t: b.dataset.t, g: b.dataset.g, tname: b.dataset.n },
-          "m/m0/a/name": null, "m/m0/b/name": null, "m/m1/a/name": null, "m/m1/b/name": null });
-        $("spD").open = false; $("spM").textContent = ""; $("spL").innerHTML = "";
-        onPick();
-      } else divisions(b.dataset.t, b.dataset.n);
+      showFind(false); $("spDL").classList.remove("hidden");
+      loadDivs(b.dataset.t, b.dataset.n);
     };
+    $("spD").onclick = e => {
+      const b = e.target.closest("button"); if (!b || !tour) return;
+      // New division: names come from Eyes On Score (typed names cleared); typed scores stay unless cleared on each card
+      Store.commit({ src: { t: tour.t, g: b.dataset.g, tname: tour.n || "" },
+        "m/m0/a/name": null, "m/m0/b/name": null, "m/m1/a/name": null, "m/m1/b/name": null });
+      $("spM").textContent = `Loading ${b.dataset.g} medal matches…`;
+      drawDivs();
+      Promise.resolve(onPick()).finally(() => { if ($("spM").textContent.startsWith("Loading")) $("spM").textContent = ""; });
+    };
+    sync(); Store.onChange(src => { if (src !== "status") sync(); });
   }
 
   function runControl() {
