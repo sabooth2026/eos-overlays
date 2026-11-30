@@ -61,6 +61,10 @@
   .chip.blank{background:transparent;border:2px solid rgba(255,255,255,.18)}
   .chip.x{background:#f5c542}
   .chip.m{background:#d7263d;color:#fff}
+  .chip.qv{box-shadow:0 0 0 3px #ffd166}
+  .chip i.q{font-style:normal;font-size:.9em;font-weight:900;line-height:1;margin-left:0;align-self:flex-start;margin-top:.02em;color:#c2410c;letter-spacing:-.05em}
+  .chip.qv{font-size:calc(var(--chip) * .5);letter-spacing:-.04em}
+  .chip.m i.q{color:#ffd166}
   .chip.new{animation:pop .6s ease-out}
   .cell-end{display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:#cfd6e2;border-left:1px solid rgba(255,255,255,.06)}
   .cell-end.cur{color:#fff;background:rgba(255,255,255,.08)}
@@ -217,7 +221,12 @@
   .key{height:58px;padding:0;font-family:var(--font);font-size:22px;font-weight:700;border-radius:10px;background:#1c2434}
   .key:active{transform:scale(.94);filter:brightness(.85)}
   .key.kdel{font-size:20px;color:#cfd6e2}
-  .keypad.f7{grid-template-columns:repeat(9,1fr)}
+  .key.kstar{font-size:30px;color:#ffd166;background:#1c2434;border-color:#4a5468}
+  .key.kstar.on{background:#ffd166;color:#111;border-color:#ffd166;box-shadow:0 0 0 3px #ffd16655}
+  .starnote{font-size:12.5px;color:#ffd166;padding:0 10px 4px}
+  .arw i.q{font-style:normal;color:#ffd166;margin-left:1px}
+  .arw.qv{border-color:#ffd166!important}
+  .keypad.f7{grid-template-columns:repeat(10,1fr)}
   .keypad.shake{animation:shake .3s}
   @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
   .enav{display:flex;justify-content:space-between;gap:8px;padding:6px 10px 12px}
@@ -412,6 +421,10 @@
   const DEFAULT_FACE = "7"; // this tournament: 7-ring scoring (7…1, M)
   const MAX_ARROW = { "5": 5, "7": 7, "10": 10 };
   const ARROW_VALS = ["X", "10", "9", "8", "7", "6", "5", "4", "3", "2", "1", "M"];
+  // "7*" = questionable arrow (could be a 7 or a 6, waiting on the judge): shown with the *, scored as 7
+  const baseVal = v => String(v ?? "").replace(/\*$/, "");
+  const isQ = v => /\*$/.test(String(v ?? ""));
+  const valHtml = v => v === null || v === undefined ? "" : isQ(v) ? `${esc(baseVal(v))}<i class="q">*</i>` : esc(v);
   function norm(s) {
     s = s && typeof s === "object" ? s : {};
     const o = { onAir: s.onAir === 0 || s.onAir === 1 ? s.onAir : "auto", hidden: !!s.hidden, nEnds: num(s.nEnds, 0), arrows: num(s.arrows, 0),
@@ -425,7 +438,7 @@
         for (const [ek, v] of Object.entries(x.ends || {})) if (/^e\d+$/.test(ek) && v !== null && v !== undefined && v !== "") ends[ek] = String(v);
         for (const [ek, row] of Object.entries(x.arrows || {})) {
           if (!/^e\d+$/.test(ek) || !row || typeof row !== "object") continue;
-          for (const [ak, v] of Object.entries(row)) if (/^a\d+$/.test(ak) && ARROW_VALS.includes(String(v))) (arrows[ek] = arrows[ek] || {})[ak] = String(v);
+          for (const [ak, v] of Object.entries(row)) if (/^a\d+$/.test(ak) && ARROW_VALS.includes(baseVal(v))) (arrows[ek] = arrows[ek] || {})[ak] = String(v);
         }
         o.m[mk][k] = { name: x.name ? String(x.name) : "", ends, arrows, so: x.so === null || x.so === undefined ? "" : String(x.so) };
       }
@@ -526,18 +539,23 @@
      arrows are in. */
   const sideOf = (st, i, k) => st.m["m" + i][k];
   const DEFAULT_ENDS = 3, DEFAULT_ARROWS = 5;
-  const arrowPts = (v, face) => v === "X" ? MAX_ARROW[face] : v === "M" ? 0 : num(v, 0);
-  const soPts = (v, face) => v === "W" ? 99 : v === "L" ? -1 : v === "X" ? arrowPts("X", face) + 0.5 : arrowPts(v, face); // in a shoot-off an X beats a 10; W/L = official result
+  const arrowPts = (v, face) => { v = baseVal(v); return v === "X" ? MAX_ARROW[face] : v === "M" ? 0 : num(v, 0); };
+  const soPts = (v, face) => (v = v === null || v === undefined ? v : baseVal(v), v === "W" ? 99 : v === "L" ? -1 : v === "X" ? arrowPts("X", face) + 0.5 : arrowPts(v, face)); // in a shoot-off an X beats a 10; W/L = official result
 
   function mergeMatch(off, st, i, fmt) {
     const { n, arrows, face } = fmt;
+    // An end switches to Eyes On Score's official scores only once BOTH archers' official scores for it are in.
+    // Until then the typed arrows stay on screen (an archer with nothing typed shows the official score).
+    const offEnd = (k, e) => { const v = off && off[k] ? off[k].ends[e - 1] : null; return v !== null && v !== undefined ? v : null; };
+    const bothOff = e => offEnd("a", e) !== null && offEnd("b", e) !== null;
     const sides = ["a", "b"].map(k => {
       const o = off ? off[k] : null, m = sideOf(st, i, k);
       const ends = [], kinds = [], shot = [], arrowRows = [];
       let anyManual = false;
       for (let e = 1; e <= n; e++) {
-        const ov = o ? o.ends[e - 1] : null;
         const row = m.arrows["e" + e] || {}, got = Object.keys(row).filter(a => num(a.slice(1)) <= arrows);
+        const typed = got.length > 0 || m.ends["e" + e] !== undefined;
+        const ov = offEnd(k, e) !== null && (bothOff(e) || !typed) ? offEnd(k, e) : null;
         arrowRows.push(ov !== null && ov !== undefined ? null : Array.from({ length: arrows }, (_, a) => row["a" + (a + 1)] ?? null));
         if (ov !== null && ov !== undefined) { ends.push(ov); kinds.push("off"); shot.push(arrows); }
         else if (got.length) { ends.push(got.reduce((t, a) => t + arrowPts(row[a], face), 0)); kinds.push(got.length >= arrows ? "man" : "part"); shot.push(got.length); anyManual = true; }
@@ -621,7 +639,7 @@
         const cls = m.winner ? (m.winner === key ? "won" : "lost") : (m.started && x.total > other.total ? "lead" : "");
         const arr = !showArrows ? "" : `<span class="cell-arr">${(x.arrowRows[ce - 1] || Array(arrows).fill(null)).map((v, a) => {
           const id = `c${i}${key}${ce}${a}`, isNew = v !== null && prevVals[id] !== undefined && prevVals[id] !== v; prevVals[id] = v;
-          return `<span class="chip ${v === null ? "blank" : ""} ${v === "X" ? "x" : ""} ${v === "M" ? "m" : ""} ${isNew ? "new" : ""}">${v ?? ""}</span>`;
+          return `<span class="chip ${v === null ? "blank" : ""} ${baseVal(v) === "X" ? "x" : ""} ${baseVal(v) === "M" ? "m" : ""} ${isQ(v) ? "qv" : ""} ${isNew ? "new" : ""}">${valHtml(v)}</span>`;
         }).join("")}</span>`;
         const ends = x.ends.map((v, e) => {
           const id = `e${i}${key}${e}`, isNew = v !== null && prevVals[id] !== undefined && prevVals[id] !== v; prevVals[id] = v;
@@ -749,9 +767,10 @@
       if (!data) return;
       const patch = {}, st = Store.st;
       data.matches.slice(0, 2).forEach((om, i) => ["a", "b"].forEach(k => {
-        const side = sideOf(st, i, k);
+        const side = sideOf(st, i, k), other = om[k === "a" ? "b" : "a"];
         om[k].ends.forEach((v, e) => {
-          if (v === null) return;
+          // clear typed arrows only once BOTH archers' official scores for this end are in
+          if (v === null || !other || other.ends[e] === null || other.ends[e] === undefined) return;
           if (side.arrows["e" + (e + 1)]) patch[`m/m${i}/${k}/arrows/e${e + 1}`] = null;
           if (side.ends["e" + (e + 1)] !== undefined) patch[`m/m${i}/${k}/ends/e${e + 1}`] = null;
         });
@@ -820,7 +839,7 @@
             boxes = Array.from({ length: arrows }, (_, a) => {
               const val = rowv["a" + (a + 1)];
               const curBox = sel && (v.j === a + 1 || (v.j === null && val === undefined && Array.from({ length: a }, (_, z) => rowv["a" + (z + 1)]).every(z => z !== undefined)));
-              return `<button class="arw ${val !== undefined ? "fill" : ""} ${val === "X" ? "x" : ""} ${val === "M" ? "miss" : ""} ${curBox ? "cur" : ""}" data-arw="${i}.${k}.${a + 1}">${val ?? ""}</button>`;
+              return `<button class="arw ${val !== undefined ? "fill" : ""} ${baseVal(val) === "X" ? "x" : ""} ${baseVal(val) === "M" ? "miss" : ""} ${isQ(val) ? "qv" : ""} ${curBox ? "cur" : ""}" data-arw="${i}.${k}.${a + 1}">${valHtml(val)}</button>`;
             }).join("") + (legacy ? `<span class="legacy" title="End total typed in an older version">=${man.ends["e" + (e + 1)]}</span>` : "");
             endTxt = `<span class="etot"><small>END</small>${x.ends[e] ?? 0}</span>`;
           }
@@ -837,7 +856,7 @@
           <div class="etabs">${tabs}</div>
           <div class="ehead">${isSO ? "Shoot-off · 1 arrow each" : `End ${v.cur} of ${n}`}${isSO ? "" : ` <span class="hint">· max ${max}</span>`}</div>
           ${row("a")}${row("b")}
-          <div class="keypad f${face}">${keys.map(kv => `<button class="key k${kv}" data-key="${i}.${kv}">${kv}</button>`).join("")}<button class="key kdel" data-key="${i}.del" title="Delete">⌫</button></div>
+          <div class="keypad f${face}">${keys.map(kv => `<button class="key k${kv}" data-key="${i}.${kv}">${kv}</button>`).join("")}<button class="key kstar ${view[i].star ? "on" : ""}" data-key="${i}.star" title="Questionable arrow: tap *, then the score (shows as 7*)">*</button><button class="key kdel" data-key="${i}.del" title="Delete">⌫</button></div>${view[i].star ? `<div class="starnote">Next score will be marked <b>*</b> (questionable)</div>` : ""}
           <div class="enav">${!isSO && v.cur > 1 ? `<button data-go="${i}.${v.cur - 1}">◀ End ${v.cur - 1}</button>` : isSO ? `<button data-go="${i}.${n}">◀ End ${n}</button>` : "<span></span>"}
             ${nextLabel ? `<button class="${bothFull ? "primary" : ""}" data-go="${i}.${v.cur < n ? v.cur + 1 : "so"}">${nextLabel}</button>` : ""}</div>
         </div>`;
@@ -873,6 +892,7 @@
     }
     function enterValue(i, val) {
       const st = Store.st, { arrows, matches } = buildMatches(data, st), m = matches[i], v = view[i];
+      if (val !== "del" && v.star) { val = val + "*"; } v.star = false;
       if (v.cur === "so") {
         if (val === "del") { if (!m[v.k].offSo) Store.commit({ [`m/m${i}/${v.k}/so`]: null }); return render(); }
         if (!m[v.k].offSo) Store.commit({ [`m/m${i}/${v.k}/so`]: val });
@@ -931,7 +951,7 @@
         const r = e.target.closest(".arow"); if (r && !e.target.closest("input")) { const [i, k] = r.dataset.row.split("."); view[i].k = k; view[i].j = null; render(); }
         return;
       }
-      if (b.dataset.key) { const [i, val] = b.dataset.key.split("."); return enterValue(Number(i), val); }
+      if (b.dataset.key) { const [i, val] = b.dataset.key.split("."); if (val === "star") { view[i].star = !view[i].star; return render(); } return enterValue(Number(i), val); }
       if (b.dataset.arw) { const [i, k, j] = b.dataset.arw.split("."); view[i].k = k; view[i].j = j === "so" ? null : Number(j); return render(); }
       if (b.dataset.end || b.dataset.go) { const [i, x] = (b.dataset.end || b.dataset.go).split("."); view[i].cur = x === "so" ? "so" : Number(x); view[i].j = null; { const inf = x === "so" ? null : endInfo(Number(i), Number(x), buildMatches(data, Store.st).arrows); view[i].k = inf ? (turn(inf, (view[i].lead || {})[x] || "a") || "a") : "a"; } return render(); }
       if (b.dataset.air !== undefined) return Store.commit({ onAir: b.dataset.air === "auto" ? "auto" : Number(b.dataset.air) });
@@ -948,6 +968,7 @@
     document.addEventListener("keydown", e => {
       if (typingName() || e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toUpperCase();
+      if (k === "*") { e.preventDefault(); const vv = view[lastMatch]; if (vv) { vv.star = !vv.star; render(); } return; }
       const val = k === "X" ? "X" : k === "M" ? "M" : k === "0" ? "10" : /^[1-9]$/.test(k) ? k : k === "BACKSPACE" || k === "DELETE" ? "del" : null;
       if (!val) return;
       e.preventDefault();
