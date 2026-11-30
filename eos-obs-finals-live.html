@@ -41,7 +41,14 @@
   .bug-tab .stt{display:flex;align-items:center;gap:7px;padding:0 14px;background:#141a26;color:#fff}
   .bug-tab .stt i{width:8px;height:8px;border-radius:50%;background:#ff3b4a;animation:pulse 1.3s infinite}
   .bug-tab .stt.done{color:#4fe08f} .bug-tab .stt.done i{display:none}
-  .bug-tab .uo{display:flex;align-items:center;padding:0 10px;background:#141a26;color:#9aa4b5;font-size:11px;letter-spacing:.14em;border-left:1px solid rgba(255,255,255,.08)}
+  .bug-tab .uo{display:flex;align-items:center;padding:0 12px;background:#ffd400;color:#000;font-size:13px;font-weight:800;letter-spacing:.14em;border-left:1px solid rgba(255,255,255,.08)}
+  /* typed (unofficial) scores: total says UNOFFICIAL until Eyes On Score's official scores replace them */
+  .cell-tot b{font-weight:700;line-height:1}
+  .cell-tot.uo{flex-direction:column;gap:3px}
+  .cell-tot.uo b{font-size:32px}
+  .cell-tot small{font-size:10.5px;font-weight:800;letter-spacing:.12em;line-height:1;color:#000;background:#ffd400;padding:3px 5px 2px;border-radius:3px}
+  .cell-end.man{position:relative}
+  .cell-end.man::after{content:"";position:absolute;left:18%;right:18%;bottom:7px;height:3px;border-radius:2px;background:#ffd400}
 
   .board{background:linear-gradient(180deg,#151b28 0%,#0c1019 100%);border-radius:0 8px 8px 8px;overflow:hidden;border-top:3px solid var(--accent)}
   .brow{display:grid;grid-template-columns:var(--cols);align-items:stretch;height:58px}
@@ -645,13 +652,15 @@
         }).join("")}</span>`;
         const ends = x.ends.map((v, e) => {
           const id = `e${i}${key}${e}`, isNew = v !== null && prevVals[id] !== undefined && prevVals[id] !== v; prevVals[id] = v;
-          return `<span class="cell-end ${e + 1 === ce && !inSO ? "cur" : ""} ${v === null ? "none" : ""} ${isNew ? "new" : ""}">${v ?? "–"}</span>`;
+          const typedEnd = x.kinds[e] === "man" || x.kinds[e] === "part";
+          return `<span class="cell-end ${e + 1 === ce && !inSO ? "cur" : ""} ${v === null ? "none" : ""} ${typedEnd ? "man" : ""} ${isNew ? "new" : ""}">${v ?? "–"}</span>`;
         }).join("");
         const tid = `t${i}${key}`, tNew = prevVals[tid] !== undefined && prevVals[tid] !== x.total; prevVals[tid] = x.total;
         return `<div class="brow ${cls}">${anySeed ? `<span class="cell-seed">${x.seed || ""}</span>` : ""}
           <span class="cell-name"><span class="nm">${esc(x.name)}</span>${m.winner === key ? `<span class="win">WINNER</span>` : ""}</span>
           ${arr}${ends}${inSO ? `<span class="cell-end so">${esc(x.so ?? "–")}</span>` : ""}
-          <span class="cell-tot ${tNew ? "new" : ""}">${x.total}</span></div>`;
+          ${(() => { const uo = x.kinds.some(k => k === "man" || k === "part") || (x.so !== null && !x.offSo);
+            return `<span class="cell-tot ${tNew ? "new" : ""} ${uo ? "uo" : ""}"><b>${x.total}</b>${uo ? `<small>UNOFFICIAL</small>` : ""}</span>`; })()}</div>`;
       };
       const lab = `<div class="brow lab">${anySeed ? "<span></span>" : ""}<span class="l">${esc(curT() === "manual" ? "" : curG())}</span>
         ${showArrows ? `<span class="cur">End ${ce} arrows</span>` : ""}
