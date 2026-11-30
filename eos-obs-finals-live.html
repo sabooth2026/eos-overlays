@@ -61,10 +61,12 @@
   .chip.blank{background:transparent;border:2px solid rgba(255,255,255,.18)}
   .chip.x{background:#f5c542}
   .chip.m{background:#d7263d;color:#fff}
-  .chip.qv{box-shadow:0 0 0 3px #ffd166}
-  .chip i.q{font-style:normal;font-size:.9em;font-weight:900;line-height:1;margin-left:0;align-self:flex-start;margin-top:.02em;color:#c2410c;letter-spacing:-.05em}
-  .chip.qv{font-size:calc(var(--chip) * .5);letter-spacing:-.04em}
-  .chip.m i.q{color:#ffd166}
+  /* questionable arrow ("7*"): wide bright-orange pill, black number + big asterisk, pulsing glow */
+  .chip.qv{width:calc(var(--chip) * 1.45);border-radius:calc(var(--chip) / 2);background:#d9480f;color:#fff;text-shadow:0 1px 2px #0008;
+           font-size:calc(var(--chip) * .62);font-weight:900;box-shadow:0 0 0 3px #fff,0 0 14px 4px #ff6a00;animation:qpulse 1.4s ease-in-out infinite}
+  .chip.qv.m{background:#d9480f;color:#fff}
+  .chip i.q{font-style:normal;font-size:1.15em;font-weight:900;line-height:1;margin-left:.04em;align-self:flex-start;margin-top:-.04em;color:#fff}
+  @keyframes qpulse{0%,100%{box-shadow:0 0 0 3px #fff,0 0 10px 3px #ff6a00}50%{box-shadow:0 0 0 3px #fff,0 0 22px 8px #ff6a00}}
   .chip.new{animation:pop .6s ease-out}
   .cell-end{display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:#cfd6e2;border-left:1px solid rgba(255,255,255,.06)}
   .cell-end.cur{color:#fff;background:rgba(255,255,255,.08)}
@@ -221,11 +223,11 @@
   .key{height:58px;padding:0;font-family:var(--font);font-size:22px;font-weight:700;border-radius:10px;background:#1c2434}
   .key:active{transform:scale(.94);filter:brightness(.85)}
   .key.kdel{font-size:20px;color:#cfd6e2}
-  .key.kstar{font-size:30px;color:#ffd166;background:#1c2434;border-color:#4a5468}
-  .key.kstar.on{background:#ffd166;color:#111;border-color:#ffd166;box-shadow:0 0 0 3px #ffd16655}
-  .starnote{font-size:12.5px;color:#ffd166;padding:0 10px 4px}
-  .arw i.q{font-style:normal;color:#ffd166;margin-left:1px}
-  .arw.qv{border-color:#ffd166!important}
+  .key.kstar{font-size:34px;color:#ff8a00;background:#1c2434;border-color:#ff8a00}
+  .key.kstar.on{background:#d9480f;color:#fff;border-color:#fff;box-shadow:0 0 0 3px #ff6a0088}
+  .starnote{font-size:13px;font-weight:700;color:#ff8a00;padding:0 10px 4px}
+  .arw i.q{font-style:normal;color:#fff;margin-left:1px;font-weight:900}
+  .arw.qv{background:#d9480f!important;color:#fff!important;border-color:#fff!important}
   .keypad.f7{grid-template-columns:repeat(10,1fr)}
   .keypad.shake{animation:shake .3s}
   @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -631,7 +633,7 @@
       for (let e = n; e >= 1 && !ce; e--) if ([m.a, m.b].some(x => x.ends[e - 1] !== null)) ce = e;
       const showArrows = !!ce && [m.a, m.b].some(x => x.arrowRows[ce - 1]);
       const chip = arrows > 6 ? 28 : 34;
-      const cols = [anySeed ? "46px" : null, "minmax(260px,360px)", showArrows ? `${arrows * chip + (arrows - 1) * 5 + 24}px` : null,
+      const cols = [anySeed ? "46px" : null, "minmax(260px,360px)", showArrows ? `${arrows * chip + (arrows - 1) * 5 + 24 + Math.ceil(Math.max(0, ...[m.a, m.b].map(x => (x.arrowRows[ce - 1] || []).filter(isQ).length)) * chip * 0.5)}px` : null,
                     ...Array(n).fill("60px"), inSO ? "60px" : null, "96px"].filter(Boolean).join(" ");
 
       const row = (x, key) => {
