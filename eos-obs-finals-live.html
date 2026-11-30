@@ -79,6 +79,7 @@
   .cell-end.cur{color:#fff;background:rgba(255,255,255,.08)}
   .cell-end.none{color:rgba(255,255,255,.25)}
   .cell-end.so{background:color-mix(in srgb,var(--accent) 45%,transparent);color:#fff}
+  .cell-end.so.sowin{background:linear-gradient(180deg,#36c97a,#1f9a58)}
   .cell-end.new{animation:pop .6s ease-out}
   .cell-tot{display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;
             background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 100%,#fff 8%),var(--accent))}
@@ -573,9 +574,12 @@
       }
       const sum = ends.reduce((t, v) => t + (v || 0), 0);
       const total = anyManual || !o ? sum : Math.max(o.total, sum);
+      // Shoot-off: the typed arrow stays on screen; once Eyes On Score records the result (W/L) that decides the winner.
       const offSo = !!(o && o.so !== null);
-      const so = offSo ? String(o.so) : (m.so !== "" ? m.so : null);
-      return { name: (m.name || "").replace(/\s+/g, " ").trim() || (o && o.name) || (k === "a" ? "Archer A" : "Archer B"), seed: o ? o.seed : 0, ends, kinds, shot, arrowRows, total, so, offSo, anyManual,
+      const soArrow = m.so !== "" ? m.so : null;
+      const so = offSo ? String(o.so) : soArrow;
+      const soShow = soArrow !== null ? soArrow : offSo ? (String(o.so) === "W" ? "W" : "–") : null;
+      return { name: (m.name || "").replace(/\s+/g, " ").trim() || (o && o.name) || (k === "a" ? "Archer A" : "Archer B"), seed: o ? o.seed : 0, ends, kinds, shot, arrowRows, total, so, soArrow, soShow, offSo, anyManual,
                flagged: o ? o.flagged : false, done: kinds.filter(x => x === "off" || x === "man").length, started: kinds.some(Boolean) };
     });
     const [a, b] = sides;
@@ -658,8 +662,8 @@
         const tid = `t${i}${key}`, tNew = prevVals[tid] !== undefined && prevVals[tid] !== x.total; prevVals[tid] = x.total;
         return `<div class="brow ${cls}">${anySeed ? `<span class="cell-seed">${x.seed || ""}</span>` : ""}
           <span class="cell-name"><span class="nm">${esc(x.name)}</span>${m.winner === key ? `<span class="win">WINNER</span>` : ""}</span>
-          ${arr}${ends}${inSO ? `<span class="cell-end so">${esc(x.so ?? "–")}</span>` : ""}
-          ${(() => { const uo = x.kinds.some(k => k === "man" || k === "part") || (x.so !== null && !x.offSo);
+          ${arr}${ends}${inSO ? `<span class="cell-end so ${m.winner === key && x.offSo ? "sowin" : ""}">${x.soShow === null ? "–" : valHtml(x.soShow)}</span>` : ""}
+          ${(() => { const uo = x.kinds.some(k => k === "man" || k === "part") || (x.soArrow !== null && !x.offSo);
             return `<span class="cell-tot ${tNew ? "new" : ""} ${uo ? "uo" : ""}"><b>${x.total}</b>${uo ? `<small>UNOFFICIAL</small>` : ""}</span>`; })()}</div>`;
       };
       const lab = `<div class="brow lab">${anySeed ? "<span></span>" : ""}<span class="l">${esc(curT() === "manual" ? "" : curG())}</span>
@@ -785,7 +789,7 @@
           if (side.arrows["e" + (e + 1)]) patch[`m/m${i}/${k}/arrows/e${e + 1}`] = null;
           if (side.ends["e" + (e + 1)] !== undefined) patch[`m/m${i}/${k}/ends/e${e + 1}`] = null;
         });
-        if (om[k].so !== null && side.so !== "") patch[`m/m${i}/${k}/so`] = null;
+        // (typed shoot-off arrows are kept; the official result only decides the winner)
       }));
       if (Object.keys(patch).length) Store.commit(patch);
     }
@@ -831,15 +835,16 @@
           const done = isDone(m.a, x) && isDone(m.b, x), official = m.a.kinds[x] === "off" && m.b.kinds[x] === "off";
           const t = (m.a.ends[x] ?? "–") + "–" + (m.b.ends[x] ?? "–");
           return `<button class="etab ${v.cur === x + 1 ? "on" : ""} ${done ? "done" : ""} ${official ? "offl" : ""}" data-end="${i}.${x + 1}"><b>E${x + 1}</b><small>${m.a.ends[x] !== null || m.b.ends[x] !== null ? t : ""}</small></button>`;
-        }).join("") + `<button class="etab so ${isSO ? "on" : ""} ${m.state === "so" ? "hot" : ""}" data-end="${i}.so"><b>SO</b><small>${m.a.so !== null || m.b.so !== null ? `${esc(m.a.so ?? "–")}–${esc(m.b.so ?? "–")}` : m.state === "so" ? "tied" : ""}</small></button>`;
+        }).join("") + `<button class="etab so ${isSO ? "on" : ""} ${m.state === "so" ? "hot" : ""}" data-end="${i}.so"><b>SO</b><small>${m.a.soShow !== null || m.b.soShow !== null ? `${esc(m.a.soShow ?? "–")}–${esc(m.b.soShow ?? "–")}` : m.state === "so" ? "tied" : ""}</small></button>`;
 
         const row = k => {
           const x = m[k], man = sideOf(st, i, k), sel = v.k === k;
           const nm = man.name || (data && data.matches[i] ? data.matches[i][k].name : "");
           let boxes, endTxt;
           if (isSO) {
-            const val = x.so;
-            boxes = x.offSo ? `<span class="arw off">${esc(val)}</span>` : `<button class="arw ${val !== null ? "fill" : ""} ${sel ? "cur" : ""}" data-arw="${i}.${k}.so">${esc(val ?? "")}</button>`;
+            const val = x.soArrow;
+            boxes = `<button class="arw ${val !== null ? "fill" : ""} ${isQ(val) ? "qv" : ""} ${sel ? "cur" : ""}" data-arw="${i}.${k}.so">${valHtml(val)}</button>` +
+              (x.offSo ? `<span class="offend">${String(x.so) === "W" ? "Won shoot-off (official)" : "Lost shoot-off (official)"}</span>` : "");
             endTxt = `<span class="etot"><small>SO</small>${esc(val ?? "–")}</span>`;
           } else if (x.kinds[e] === "off") {
             boxes = `<span class="offend">Official · ${x.ends[e]}</span>`;
@@ -905,10 +910,10 @@
       const st = Store.st, { arrows, matches } = buildMatches(data, st), m = matches[i], v = view[i];
       if (val !== "del" && v.star) { val = val + "*"; } v.star = false;
       if (v.cur === "so") {
-        if (val === "del") { if (!m[v.k].offSo) Store.commit({ [`m/m${i}/${v.k}/so`]: null }); return render(); }
-        if (!m[v.k].offSo) Store.commit({ [`m/m${i}/${v.k}/so`]: val });
+        if (val === "del") { Store.commit({ [`m/m${i}/${v.k}/so`]: null }); return render(); }
+        Store.commit({ [`m/m${i}/${v.k}/so`]: val });
         const other = v.k === "a" ? "b" : "a";
-        if (m[other].so === null && !m[other].offSo) v.k = other;
+        if (m[other].soArrow === null) v.k = other;
         return render();
       }
       const e = v.cur;
